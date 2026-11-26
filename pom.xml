@@ -14,8 +14,8 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <java.version>21</java.version>
-        <!-- Compilamos contra la API de 1.20.6 (versión mínima soportada) para no usar APIs posteriores. -->
-        <spigot.api.version>1.20.6-R0.1-SNAPSHOT</spigot.api.version>
+        <!-- Versión objetivo: Paper/Spigot 1.21.11 con Java 21. -->
+        <spigot.api.version>1.21.11-R0.1-SNAPSHOT</spigot.api.version>
     </properties>
 
     <repositories>

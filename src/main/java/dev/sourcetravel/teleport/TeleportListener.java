@@ -1,5 +1,6 @@
 package dev.sourcetravel.teleport;
 
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -19,10 +20,20 @@ public final class TeleportListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (!event.hasChangedBlock() || !teleports.cancelOnMove()) {
+        if (!teleports.cancelOnMove() || !changedBlock(event.getFrom(), event.getTo())) {
             return;
         }
         teleports.cancel(event.getPlayer().getUniqueId(), "teleport.cancelled-move");
+    }
+
+    /** Solo cuenta como movimiento un cambio de bloque, no girar la cabeza. */
+    private static boolean changedBlock(Location from, Location to) {
+        if (from == null || to == null) {
+            return false;
+        }
+        return from.getBlockX() != to.getBlockX()
+                || from.getBlockY() != to.getBlockY()
+                || from.getBlockZ() != to.getBlockZ();
     }
 
     @EventHandler(ignoreCancelled = true)

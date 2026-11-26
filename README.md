@@ -1,6 +1,6 @@
 # SourceTravel
 
-Plugin de teletransportación para **Spigot / Paper** (Minecraft 1.20.6 a 1.21.11, Java 21).
+Plugin de teletransportación para **Spigot / Paper** (Minecraft 1.21.11, Java 21).
 
 ## Estado de esta versión
 
