@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Compilar y probar
+    name: Build SourceTravel
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -36,7 +36,7 @@ jobs:
   release:
     name: Crear GitHub Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -47,8 +47,20 @@ jobs:
           name: SourceTravel
           path: dist
 
+      - name: Calcular etiqueta
+        id: tag
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=v1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Crear release y adjuntar JAR
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: SourceTravel ${{ steps.tag.outputs.name }}
           files: dist/SourceTravel-*.jar
           generate_release_notes: true
+          prerelease: ${{ github.ref == 'refs/heads/main' }}
