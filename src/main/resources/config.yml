@@ -1,0 +1,18 @@
+# SourceTravel - configuración principal
+
+teleport:
+  # Segundos de cuenta regresiva antes de teletransportar. 0 = inmediato.
+  delay-seconds: 3
+  # Cancelar el teletransporte si el jugador cambia de bloque.
+  # Al recibir daño o atacar a alguien, el teletransporte siempre se cancela.
+  cancel-on-move: true
+
+cooldowns:
+  # Segundos de espera entre usos de cada función.
+  warp: 5
+  home: 5
+  spawn: 10
+
+homes:
+  # Límite de homes por defecto. Se amplía con permisos sourcetravel.homes.<n>.
+  default-max: 3
