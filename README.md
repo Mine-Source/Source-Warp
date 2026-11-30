@@ -1,72 +1,66 @@
-# SourceTravel
+# SourceWarp
 
-Plugin de teletransportación para **Spigot / Paper** (Minecraft 1.21.11, Java 21).
+Suite premium de teletransportación para **Paper 1.21+** (Java 21): warps del servidor, warps de jugadores con sistema de tiendas, homes, TPA, RTP, spawn, portales, `/back`, panel de administración y un motor de menús configurable por YAML.
 
-## Estado de esta versión
-
-Implementado y listo para compilar en GitHub Actions:
-
-- Warps: crear, actualizar, eliminar, públicos y privados, permisos individuales por warp, contador de visitas, validación de nombres.
-- ServerWarps: `/setspawn` y `/spawn`.
-- Homes: `/sethome`, `/home`, `/delhome`, `/homes`, límites por permisos, homes ilimitadas para administradores, soporte multimundo, confirmación para sobrescribir, protección ante mundos eliminados.
-- Motor central de teletransportación: cuenta regresiva, cancelación al moverse, recibir daño o atacar, cooldowns independientes por función, bypass por permisos.
-- Almacenamiento SQLite con migraciones versionadas, escrituras asíncronas en un único hilo dedicado y caché en memoria.
-- Mensajes en español en `messages_es.yml`.
-- Pruebas unitarias para validación de nombres y codificación de ubicaciones.
-
-**Pendiente (no implementado todavía):** GUIs, PlayerWarps, RTP, portales, WarpSigns, TPA/TPAHere/Back, economía con Vault, PlaceholderAPI, integraciones (WorldGuard, LuckPerms, Multiverse, EssentialsX), importación/exportación, copias de seguridad, comandos `/travel`, API pública y eventos personalizados, modo de mantenimiento.
-
-Los módulos pendientes no aparecen en `plugin.yml` ni en la documentación como funciones disponibles.
-
-## Compilación
-
-La compilación se realiza en GitHub Actions (`.github/workflows/build.yml`):
-
-- Cada push a `main` ejecuta `mvn verify` (compila y ejecuta las pruebas) y publica el JAR como artifact.
-- Cada etiqueta `v*` crea un GitHub Release con el JAR adjunto.
-
-Para compilar manualmente: `mvn -B package` (requiere JDK 21 y acceso al repositorio de Spigot).
+*English: premium teleportation suite for Paper 1.21+ (Java 21) — server warps, player warps & shops, homes, TPA, RTP, spawn, portals, `/back`, admin panel, YAML-driven GUI. Full English language file included (`language: en`).*
 
 ## Instalación
 
-1. Copia `SourceTravel-1.0.0.jar` en `plugins/`.
-2. Reinicia el servidor. Se generan `config.yml`, `messages_es.yml` y `sourcetravel.db` en `plugins/SourceTravel/`.
+1. Descarga `SourceWarp-x.y.z.jar` desde **Releases** (o desde *Actions → Build → Artifacts*).
+2. Cópialo a `plugins/` de un servidor **Paper 1.21+ con Java 21**.
+3. Inicia el servidor una vez. Se crea `plugins/SourceWarp/` con toda la configuración.
+4. Idioma global en `config.yml` → `language: es|en` (cada jugador puede elegir el suyo con `/sw lang`).
 
-## Permisos principales
+HikariCP y el driver MariaDB los descarga Paper al arrancar (sección `libraries` de `plugin.yml`); el driver SQLite ya viene con Paper. El JAR es pequeño porque no empaqueta dependencias.
 
-| Permiso | Función |
+### Dependencias opcionales (se detectan solas; si faltan, el plugin sigue funcionando)
+Vault (economía) · PlaceholderAPI · Multiverse-Core · WorldGuard.
+
+## Publicar en GitHub y obtener el JAR (sin compilar en tu PC)
+
+1. Crea un repositorio y sube **todo el contenido de esta carpeta** (incluida `.github/`).
+2. Cada `push` a `main`/`master` y cada Pull Request ejecutan **Actions → Build**: compila con Java 21 + Maven, corre las pruebas y sube el JAR como *artifact*.
+3. Para publicar un **Release** con el JAR adjunto:
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+   El workflow fija la versión del JAR a la del tag (`v1.0.0` → `SourceWarp-1.0.0.jar`), construye y crea el Release automáticamente.
+4. Si el repositorio es privado o tus Actions tienen permisos restringidos: *Settings → Actions → General → Workflow permissions → Read and write*.
+
+## Qué incluye
+
+| Módulo | Contenido |
 |---|---|
-| `sourcetravel.warp.use` | Usar warps públicos (por defecto: todos) |
-| `sourcetravel.warp.use.<nombre>` | Acceso individual a un warp |
-| `sourcetravel.warp.set` / `delete` | Crear, modificar y eliminar warps propios |
-| `sourcetravel.warp.admin` | Gestionar cualquier warp |
-| `sourcetravel.home.use` / `set` / `delete` | Homes |
-| `sourcetravel.homes.<n>` / `sourcetravel.homes.unlimited` | Límite de homes |
-| `sourcetravel.spawn` / `sourcetravel.spawn.set` | Spawn |
-| `sourcetravel.bypass.cooldown` / `bypass.delay` | Ignorar cooldowns o la cuenta regresiva |
+| Warps del servidor | CRUD, icono, categoría, coste, permiso, cooldown, límite de usos, públicos/privados, destacados, visitas, registro |
+| Warps de jugadores | Propietario, descripción, icono, categoría, precio de entrada, visitas, valoraciones (1-5), favoritos, estadísticas, ingresos, activar/desactivar, privacidad, reportes, suspensión por admins |
+| Tiendas y negocios | 11 categorías por defecto totalmente editables (`categories.yml`), explorador de tiendas, tiendas populares |
+| Descubrimiento | Populares, más visitados, recientes, mejor valorados, recomendados, favoritos, mis warps, búsqueda, filtros (categoría/precio/propietario), orden asc/desc, paginación |
+| Economía (Vault) | Coste de creación/uso/modificación, pago al propietario con comisión, descuentos por permiso, creación gratis por permiso, límites de precio, historial persistente, cobros con *commit/rollback* |
+| Homes | Crear/borrar/renombrar, GUI, iconos, descripciones, favoritas, límites por permiso, costes, cooldowns, mundos prohibidos |
+| TPA | `/tpa /tpahere /tpaccept /tpdeny /tpacancel /tptoggle /tpignore`, expiración, anti-spam, mensajes clicables, GUI, bloqueo de jugadores |
+| RTP | Config por mundo, radio mín/máx, búsqueda segura acotada, WorldGuard, cooldown, coste, límites por permiso, efectos |
+| Spawn | Global, por mundo y por grupo (permiso), al entrar, respawn, coste/cooldown |
+| Portales | Selección de región con varita propia (sin WorldEdit), destino, cooldown, partículas, sonidos, permisos, coste, entre mundos (Multiverse opcional) |
+| Admin tp | `/tp /tphere /tpall /back /top`, historial de ubicaciones, `/back` tras muerte configurable |
+| Seguridad | Servicio central de teletransporte (ver `docs/ARCHITECTURE.md`): ubicación segura, mundo existente, permisos, regiones, costes, anti-spam, cooldown, warmup cancelable |
+| GUI | 42 menús YAML editables, acciones tipo DeluxeMenus, condiciones, estados visuales, sonidos por acción |
+| PlaceholderAPI | `%sourcewarp_warps_total%`, `_player_warps`, `_player_homes`, `_player_visits`, `_player_earnings`, `_favorites`, `_tpa_pending`, `_rtp_world` |
 
-Para restringir un warp a un grupo: quita `sourcetravel.warp.use` al grupo y concede `sourcetravel.warp.use.<nombre>` solo a quien deba entrar.
+## Documentación
 
-## Arquitectura
+- [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md) — todos los permisos y nodos numéricos.
+- [`docs/MENUS.md`](docs/MENUS.md) — formato de menús, acciones, condiciones y seguridad.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitectura, hilos, almacenamiento, decisiones de compatibilidad.
 
-```
-dev.sourcetravel
-├── SourceTravelPlugin     bootstrap, carga de datos y registro de comandos/eventos
-├── model                  Place (ubicación serializable), Warp, Home (records inmutables)
-├── storage                DataStore (SQLite, migraciones, hilo de E/S), repositorios SQL
-├── service                WarpService, HomeService (caché + persistencia asíncrona)
-├── teleport               TeleportService (motor central), TeleportListener (cancelaciones)
-├── command                TravelCommand (comandos y autocompletado)
-└── util                   Messages, Names, Perms
-```
+## Estado y verificación (honesto)
 
-Decisiones:
+- Código y pruebas están pensados para compilar con `mvn verify` en GitHub Actions. **Maven no se ejecutó en el entorno de desarrollo** (sin acceso a los repositorios Maven); la comprobación previa fue `javac` contra las fuentes de la API de Paper y no reportó errores en el código del proyecto.
+- Pruebas ejecutadas localmente (JUnit 5, 80 pruebas, todas correctas): seguridad de ubicaciones, cooldowns, texto/saneado, condiciones de menús, límites por permiso, filtros/orden/paginación, economía (commit, rollback, doble cobro, fallo de pago, conservación del dinero), almacenamiento SQLite real (migraciones, persistencia, valoraciones, favoritos, ledger) y validación de todos los YAML (paridad es/en, MiniMessage, referencias y acciones de menús).
+- `MenuParsingTest` (usa `YamlConfiguration` de Bukkit) solo se ejecuta en CI.
+- **No probado en un servidor real**: no se ha arrancado Paper, por lo que Vault, PlaceholderAPI, WorldGuard, Multiverse, MySQL/MariaDB, la apariencia real de los menús y los eventos en vivo (warmup, portales, TPA con jugadores conectados) no están verificados en ejecución. No se promete compatibilidad con Spigot ni con Folia (`folia-supported: false`): el plugin usa la API de Paper/Bukkit y no se ha probado en otras plataformas.
+- Prueba la primera build en un servidor de pruebas antes de producción y abre un issue con el log si algo falla.
 
-- **Hilo principal:** solo lee la caché en memoria y llama a la API de Bukkit. Las escrituras SQL se ejecutan en un hilo dedicado. Al apagar el servidor se espera a que terminen las escrituras pendientes.
-- **Carga inicial:** los warps y homes se cargan una vez al arrancar, antes de aceptar jugadores.
-- **Ubicaciones:** se guardan como texto (`mundo;x;y;z;yaw;pitch`) y se validan al leerlas. Un mundo inexistente se detecta al teletransportar, no al cargar.
-- **Compatibilidad:** se compila contra la API de Spigot 1.20.6, sin NMS, sin reflexión y sin métodos exclusivos de Paper. El mensaje de la barra de acción usa la API de Spigot.
+## Licencia
 
-## Pruebas
-
-`mvn verify` ejecuta las pruebas de `Names` y `Place`. Las pruebas de integración con servidor real no están incluidas en esta versión.
+MIT — ver [`LICENSE`](LICENSE).
