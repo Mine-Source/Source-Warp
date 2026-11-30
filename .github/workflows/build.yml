@@ -1,66 +1,58 @@
-name: Build SourceTravel
+name: Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
     tags: [ 'v*' ]
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build SourceTravel
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configurar Java 21
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
-      - name: Compilar y ejecutar pruebas
-        run: mvn -B verify
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: mvn -B -ntp versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
 
-      - name: Publicar JAR como artifact
+      - name: Build and test
+        run: mvn -B -ntp verify
+
+      - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SourceTravel
-          path: target/SourceTravel-*.jar
+          name: SourceWarp
+          path: target/SourceWarp-*.jar
           if-no-files-found: error
 
   release:
-    name: Crear GitHub Release
     needs: build
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Descargar JAR
+      - name: Download JAR
         uses: actions/download-artifact@v4
         with:
-          name: SourceTravel
+          name: SourceWarp
           path: dist
 
-      - name: Calcular etiqueta
-        id: tag
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=v1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Crear release y adjuntar JAR
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.tag.outputs.name }}
-          name: SourceTravel ${{ steps.tag.outputs.name }}
-          files: dist/SourceTravel-*.jar
+          files: dist/SourceWarp-*.jar
           generate_release_notes: true
-          prerelease: ${{ github.ref == 'refs/heads/main' }}
