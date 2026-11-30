@@ -1,0 +1,86 @@
+# SourceWarp menu: home-manage
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.home-manage.title"
+size: 45
+context: HOME
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  head:
+    slot: 4
+    material: "<icon>"
+    name: "@gui.home-manage.head.name"
+    lore: "@gui.home-manage.head.lore"
+  go:
+    slot: 19
+    material: ENDER_PEARL
+    name: "@gui.home-manage.go.name"
+    lore: "@gui.home-manage.go.lore"
+    actions:
+    - "[USE_HOME]"
+  rename:
+    slot: 20
+    material: NAME_TAG
+    name: "@gui.home-manage.rename.name"
+    lore: "@gui.home-manage.rename.lore"
+    actions:
+    - "[PROMPT] home-rename"
+  describe:
+    slot: 21
+    material: WRITABLE_BOOK
+    name: "@gui.home-manage.describe.name"
+    lore: "@gui.home-manage.describe.lore"
+    actions:
+    - "[PROMPT] home-describe"
+  icon:
+    slot: 22
+    material: ITEM_FRAME
+    name: "@gui.home-manage.icon.name"
+    lore: "@gui.home-manage.icon.lore"
+    actions:
+    - "[HOME_SET_ICON]"
+  relocate:
+    slot: 23
+    material: COMPASS
+    name: "@gui.home-manage.relocate.name"
+    lore: "@gui.home-manage.relocate.lore"
+    actions:
+    - "[HOME_RELOCATE]"
+  favorite:
+    slot: 24
+    material: NETHER_STAR
+    name: "@gui.home-manage.favorite.name"
+    lore: "@gui.home-manage.favorite.lore"
+    actions:
+    - "[TOGGLE_FAVORITE]"
+  delete:
+    slot: 31
+    material: TNT
+    name: "@gui.home-manage.delete.name"
+    lore: "@gui.home-manage.delete.lore"
+    actions:
+    - "[ASK_CONFIRM]"
+    confirm-actions:
+    - "[HOME_DELETE] homes"
+    confirm-message: "@gui.confirm.delete-home"
+  back:
+    slot: 36
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"
+  close:
+    slot: 44
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"

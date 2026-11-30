@@ -1,0 +1,81 @@
+# SourceWarp menu: categories
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.categories.title"
+size: 54
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  all:
+    slot: 4
+    material: NETHER_STAR
+    name: "@gui.categories.all.name"
+    lore: "@gui.categories.all.lore"
+    actions:
+    - "[SET_FILTER] category all"
+    - "[BACK]"
+  back:
+    slot: 45
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"
+  prev:
+    slot: 48
+    material: SPECTRAL_ARROW
+    name: "@gui.common.prev.name"
+    lore: "@gui.common.prev.lore"
+    view-requirement: "<page> > 1"
+    actions:
+    - "[PREVIOUS_PAGE]"
+  page:
+    slot: 49
+    material: PAPER
+    name: "@gui.common.page.name"
+    lore: "@gui.common.page.lore"
+    actions: []
+  next:
+    slot: 50
+    material: SPECTRAL_ARROW
+    name: "@gui.common.next.name"
+    lore: "@gui.common.next.lore"
+    view-requirement: "<page> < <pages>"
+    actions:
+    - "[NEXT_PAGE]"
+  close:
+    slot: 53
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"
+content:
+  source: CATEGORIES
+  slots:
+  - 10-16
+  - 19-25
+  - 28-34
+  - 37-43
+  item:
+    material: "<icon>"
+    name: "@gui.categories.card.name"
+    lore: "@gui.categories.card.lore"
+    actions:
+    - "[SET_FILTER] category <category_key>"
+    - "[BACK]"
+  loading:
+    material: CLOCK
+    name: "@gui.common.loading.name"
+    lore: "@gui.common.loading.lore"
+  empty:
+    material: BARRIER
+    name: "@gui.common.empty.name"
+    lore: "@gui.common.empty.lore"
+query: true

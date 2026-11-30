@@ -1,0 +1,109 @@
+# SourceWarp menu: portal-manage
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.portal-manage.title"
+size: 54
+context: PORTAL
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  head:
+    slot: 4
+    material: END_PORTAL_FRAME
+    name: "@gui.portal-manage.head.name"
+    lore: "@gui.portal-manage.head.lore"
+  toggle:
+    slot: 19
+    material: LEVER
+    name: "@gui.portal-manage.toggle.name"
+    lore: "@gui.portal-manage.toggle.lore"
+    actions:
+    - "[PORTAL_TOGGLE]"
+  particles:
+    slot: 20
+    material: FIREWORK_STAR
+    name: "@gui.portal-manage.particles.name"
+    lore: "@gui.portal-manage.particles.lore"
+    actions:
+    - "[PORTAL_PARTICLES]"
+  cost:
+    slot: 21
+    material: GOLD_INGOT
+    name: "@gui.portal-manage.cost.name"
+    lore: "@gui.portal-manage.cost.lore"
+    actions:
+    - "[PROMPT] portal-cost"
+  cooldown:
+    slot: 22
+    material: CLOCK
+    name: "@gui.portal-manage.cooldown.name"
+    lore: "@gui.portal-manage.cooldown.lore"
+    actions:
+    - "[PROMPT] portal-cooldown"
+  dest_here:
+    slot: 28
+    material: ENDER_PEARL
+    name: "@gui.portal-manage.dest_here.name"
+    lore: "@gui.portal-manage.dest_here.lore"
+    actions:
+    - "[PORTAL_SET_DEST] dest-here"
+  dest_spawn:
+    slot: 29
+    material: BEACON
+    name: "@gui.portal-manage.dest_spawn.name"
+    lore: "@gui.portal-manage.dest_spawn.lore"
+    actions:
+    - "[PORTAL_SET_DEST] dest-spawn"
+  dest_warp:
+    slot: 30
+    material: COMPASS
+    name: "@gui.portal-manage.dest_warp.name"
+    lore: "@gui.portal-manage.dest_warp.lore"
+    actions:
+    - "[PROMPT] portal-dest-warp"
+  dest_world:
+    slot: 31
+    material: GRASS_BLOCK
+    name: "@gui.portal-manage.dest_world.name"
+    lore: "@gui.portal-manage.dest_world.lore"
+    actions:
+    - "[PROMPT] portal-dest-world"
+  tp:
+    slot: 24
+    material: ENDER_EYE
+    name: "@gui.portal-manage.tp.name"
+    lore: "@gui.portal-manage.tp.lore"
+    actions:
+    - "[PORTAL_TELEPORT]"
+    view-requirement: perm sourcewarp.admin.tp
+  delete:
+    slot: 40
+    material: TNT
+    name: "@gui.portal-manage.delete.name"
+    lore: "@gui.portal-manage.delete.lore"
+    actions:
+    - "[ASK_CONFIRM]"
+    confirm-actions:
+    - "[PORTAL_DELETE] portals"
+    confirm-message: "@gui.confirm.delete-portal"
+  back:
+    slot: 45
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"
+  close:
+    slot: 53
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"
+open-requirement: perm sourcewarp.portal.admin

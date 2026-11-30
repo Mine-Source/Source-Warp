@@ -1,0 +1,69 @@
+# SourceWarp menu: settings
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.settings.title"
+size: 45
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  tpa:
+    slot: 31
+    material: LEVER
+    name: "@gui.settings.tpa.name"
+    lore: "@gui.settings.tpa.lore"
+    actions:
+    - "[TPA_TOGGLE]"
+    view-requirement: perm sourcewarp.tpa.use
+  langtitle:
+    slot: 4
+    material: WRITABLE_BOOK
+    name: "@gui.settings.langtitle.name"
+    lore: "@gui.settings.langtitle.lore"
+  back:
+    slot: 36
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"
+  home:
+    slot: 37
+    material: NETHER_STAR
+    name: "@gui.common.home.name"
+    lore: "@gui.common.home.lore"
+    actions:
+    - "[OPEN_MENU] main"
+  close:
+    slot: 44
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"
+content:
+  source: LANGUAGES
+  slots:
+  - 19-25
+  item:
+    material: PAPER
+    name: "@gui.settings.card.name"
+    lore: "@gui.settings.card.lore"
+    states:
+    - condition: "<lang_current> == true"
+      glow: true
+    actions:
+    - "[SET_LANGUAGE]"
+  loading:
+    material: CLOCK
+    name: "@gui.common.loading.name"
+    lore: "@gui.common.loading.lore"
+  empty:
+    material: BARRIER
+    name: "@gui.common.empty.name"
+    lore: "@gui.common.empty.lore"

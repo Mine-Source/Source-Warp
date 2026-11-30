@@ -1,0 +1,131 @@
+# SourceWarp menu: main
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.main.title"
+size: 54
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  head:
+    slot: 4
+    material: PLAYER_HEAD
+    skull-owner: "<player_uuid>"
+    name: "@gui.main.head.name"
+    lore: "@gui.main.head.lore"
+  warps:
+    slot: 19
+    material: COMPASS
+    name: "@gui.main.warps.name"
+    lore: "@gui.main.warps.lore"
+    actions:
+    - "[OPEN_MENU] warps"
+    view-requirement: perm sourcewarp.warp.use
+  pwarps:
+    slot: 21
+    material: ENDER_EYE
+    name: "@gui.main.pwarps.name"
+    lore: "@gui.main.pwarps.lore"
+    actions:
+    - "[OPEN_MENU] player-warps"
+    view-requirement: perm sourcewarp.playerwarp.use
+  shops:
+    slot: 23
+    material: EMERALD
+    name: "@gui.main.shops.name"
+    lore: "@gui.main.shops.lore"
+    actions:
+    - "[OPEN_MENU] shops"
+    view-requirement: perm sourcewarp.playerwarp.use
+    glow: true
+  popular:
+    slot: 25
+    material: BLAZE_POWDER
+    name: "@gui.main.popular.name"
+    lore: "@gui.main.popular.lore"
+    actions:
+    - "[OPEN_MENU] popular"
+    view-requirement: perm sourcewarp.playerwarp.use
+  favorites:
+    slot: 29
+    material: NETHER_STAR
+    name: "@gui.main.favorites.name"
+    lore: "@gui.main.favorites.lore"
+    actions:
+    - "[OPEN_MENU] favorites"
+    view-requirement: perm sourcewarp.playerwarp.use
+  mine:
+    slot: 31
+    material: WRITABLE_BOOK
+    name: "@gui.main.mine.name"
+    lore: "@gui.main.mine.lore"
+    actions:
+    - "[OPEN_MENU] my-warps"
+    view-requirement: perm sourcewarp.playerwarp.use
+  homes:
+    slot: 33
+    material: RED_BED
+    name: "@gui.main.homes.name"
+    lore: "@gui.main.homes.lore"
+    actions:
+    - "[OPEN_MENU] homes"
+    view-requirement: perm sourcewarp.home.use
+  tpa:
+    slot: 37
+    material: ENDER_PEARL
+    name: "@gui.main.tpa.name"
+    lore: "@gui.main.tpa.lore"
+    actions:
+    - "[OPEN_MENU] tpa"
+    view-requirement: perm sourcewarp.tpa.use
+  rtp:
+    slot: 39
+    material: GRASS_BLOCK
+    name: "@gui.main.rtp.name"
+    lore: "@gui.main.rtp.lore"
+    actions:
+    - "[RTP_GO]"
+    view-requirement: perm sourcewarp.rtp.use
+  spawn:
+    slot: 41
+    material: BEACON
+    name: "@gui.main.spawn.name"
+    lore: "@gui.main.spawn.lore"
+    actions:
+    - "[SPAWN_GO]"
+    view-requirement: perm sourcewarp.spawn.use
+  back:
+    slot: 43
+    material: CLOCK
+    name: "@gui.main.back.name"
+    lore: "@gui.main.back.lore"
+    actions:
+    - "[OPEN_MENU] back"
+    view-requirement: perm sourcewarp.back.use
+  settings:
+    slot: 48
+    material: COMPARATOR
+    name: "@gui.main.settings.name"
+    lore: "@gui.main.settings.lore"
+    actions:
+    - "[OPEN_MENU] settings"
+  admin:
+    slot: 50
+    material: COMMAND_BLOCK
+    name: "@gui.main.admin.name"
+    lore: "@gui.main.admin.lore"
+    actions:
+    - "[OPEN_MENU] admin"
+    view-requirement: perm sourcewarp.admin.info
+  close:
+    slot: 49
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"
