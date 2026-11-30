@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -24,11 +24,21 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Set version from tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: mvn -B -ntp versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false
+      - name: Decide version and tag
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "version=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Build and test
+      - name: Set version
+        run: mvn -B -ntp versions:set -DnewVersion="${{ steps.ver.outputs.version }}" -DgenerateBackupPoms=false
+
+      - name: Build
         run: mvn -B -ntp verify
 
       - name: Upload JAR artifact
@@ -38,21 +48,11 @@ jobs:
           path: target/SourceWarp-*.jar
           if-no-files-found: error
 
-  release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download JAR
-        uses: actions/download-artifact@v4
-        with:
-          name: SourceWarp
-          path: dist
-
       - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/SourceWarp-*.jar
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: SourceWarp ${{ steps.ver.outputs.version }}
+          files: target/SourceWarp-*.jar
           generate_release_notes: true
