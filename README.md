@@ -43,23 +43,15 @@ Vault (economía) · PlaceholderAPI · Multiverse-Core · WorldGuard.
 | Spawn | Global, por mundo y por grupo (permiso), al entrar, respawn, coste/cooldown |
 | Portales | Selección de región con varita propia (sin WorldEdit), destino, cooldown, partículas, sonidos, permisos, coste, entre mundos (Multiverse opcional) |
 | Admin tp | `/tp /tphere /tpall /back /top`, historial de ubicaciones, `/back` tras muerte configurable |
-| Seguridad | Servicio central de teletransporte (ver `docs/ARCHITECTURE.md`): ubicación segura, mundo existente, permisos, regiones, costes, anti-spam, cooldown, warmup cancelable |
+| Seguridad | Servicio central de teletransporte: ubicación segura, mundo existente, permisos, regiones, costes, anti-spam, cooldown, warmup cancelable |
 | GUI | 42 menús YAML editables, acciones tipo DeluxeMenus, condiciones, estados visuales, sonidos por acción |
 | PlaceholderAPI | `%sourcewarp_warps_total%`, `_player_warps`, `_player_homes`, `_player_visits`, `_player_earnings`, `_favorites`, `_tpa_pending`, `_rtp_world` |
 
-## Documentación
+## Estado
 
-- [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md) — todos los permisos y nodos numéricos.
-- [`docs/MENUS.md`](docs/MENUS.md) — formato de menús, acciones, condiciones y seguridad.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitectura, hilos, almacenamiento, decisiones de compatibilidad.
-
-## Estado y verificación (honesto)
-
-- Código y pruebas están pensados para compilar con `mvn verify` en GitHub Actions. **Maven no se ejecutó en el entorno de desarrollo** (sin acceso a los repositorios Maven); la comprobación previa fue `javac` contra las fuentes de la API de Paper y no reportó errores en el código del proyecto.
-- Pruebas ejecutadas localmente (JUnit 5, 80 pruebas, todas correctas): seguridad de ubicaciones, cooldowns, texto/saneado, condiciones de menús, límites por permiso, filtros/orden/paginación, economía (commit, rollback, doble cobro, fallo de pago, conservación del dinero), almacenamiento SQLite real (migraciones, persistencia, valoraciones, favoritos, ledger) y validación de todos los YAML (paridad es/en, MiniMessage, referencias y acciones de menús).
-- `MenuParsingTest` (usa `YamlConfiguration` de Bukkit) solo se ejecuta en CI.
-- **No probado en un servidor real**: no se ha arrancado Paper, por lo que Vault, PlaceholderAPI, WorldGuard, Multiverse, MySQL/MariaDB, la apariencia real de los menús y los eventos en vivo (warmup, portales, TPA con jugadores conectados) no están verificados en ejecución. No se promete compatibilidad con Spigot ni con Folia (`folia-supported: false`): el plugin usa la API de Paper/Bukkit y no se ha probado en otras plataformas.
-- Prueba la primera build en un servidor de pruebas antes de producción y abre un issue con el log si algo falla.
+- Maven no se ejecutó en el entorno de desarrollo: la primera compilación real es la de GitHub Actions. Si falla, el error aparece en la pestaña Actions.
+- No se ha probado en un servidor real. Spigot y Folia no están soportados (`folia-supported: false`).
+- Permisos: están declarados en `src/main/resources/plugin.yml`. Límites por permiso: `sourcewarp.limit.homes.<n>`, `sourcewarp.limit.playerwarps.<n>`, `sourcewarp.discount.<porcentaje>`.
 
 ## Licencia
 
