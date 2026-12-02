@@ -1,0 +1,68 @@
+# SourceWarp menu: warp-rate
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.warp-rate.title"
+size: 27
+context: PLAYER_WARP
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  head:
+    slot: 4
+    material: "<icon>"
+    name: "@gui.warp-rate.head.name"
+    lore: "@gui.warp-rate.head.lore"
+  star1:
+    slot: 11
+    material: GOLD_NUGGET
+    name: "@gui.warp-rate.star1.name"
+    lore: "@gui.warp-rate.star1.lore"
+    actions:
+    - "[PWARP_RATE] 1"
+    - "[BACK]"
+  star2:
+    slot: 12
+    material: GOLD_NUGGET
+    name: "@gui.warp-rate.star2.name"
+    lore: "@gui.warp-rate.star2.lore"
+    actions:
+    - "[PWARP_RATE] 2"
+    - "[BACK]"
+  star3:
+    slot: 13
+    material: GOLD_NUGGET
+    name: "@gui.warp-rate.star3.name"
+    lore: "@gui.warp-rate.star3.lore"
+    actions:
+    - "[PWARP_RATE] 3"
+    - "[BACK]"
+  star4:
+    slot: 14
+    material: GOLD_NUGGET
+    name: "@gui.warp-rate.star4.name"
+    lore: "@gui.warp-rate.star4.lore"
+    actions:
+    - "[PWARP_RATE] 4"
+    - "[BACK]"
+  star5:
+    slot: 15
+    material: NETHER_STAR
+    name: "@gui.warp-rate.star5.name"
+    lore: "@gui.warp-rate.star5.lore"
+    actions:
+    - "[PWARP_RATE] 5"
+    - "[BACK]"
+  back:
+    slot: 18
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"

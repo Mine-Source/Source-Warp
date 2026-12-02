@@ -1,0 +1,100 @@
+# ============================================================================
+#  SourceWarp - main configuration
+#  Invalid values fall back to the defaults shipped inside the jar (a warning
+#  is printed). Reload safely with /sourcewarp reload.
+# ============================================================================
+
+# Default language (file in languages/). Bundled: es, en
+language: es
+# Allow every player to pick their own language with /sourcewarp lang <code>
+per-player-language: true
+
+# --- Storage ---------------------------------------------------------------
+# sqlite (default, file in plugins/SourceWarp/database/) or mysql (MySQL/MariaDB)
+# Changing the type requires a restart.
+database:
+  type: sqlite
+  sqlite-file: sourcewarp.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: sourcewarp
+    user: root
+    password: ""
+    pool-size: 6
+    use-ssl: false
+
+# --- Limits (permission based) --------------------------------------------
+# A player gets the HIGHEST value among their permission nodes:
+#   sourcewarp.limit.playerwarps.<n>   sourcewarp.limit.homes.<n>
+# "sourcewarp.playerwarp.unlimited" / "sourcewarp.home.unlimited" remove the limit.
+limits:
+  playerwarps-default: 3
+  homes-default: 3
+  warp-name-length: 24
+  description-length: 80
+  home-name-length: 20
+  # Words that cannot appear in warp names/descriptions (case-insensitive)
+  blocked-words: []
+  # Minimum seconds between two player-warp creations / reports by one player
+  report-cooldown-seconds: 60
+  # Number of days of activity log kept
+  activity-retention-days: 30
+
+# --- Player warps ----------------------------------------------------------
+player-warps:
+  # Warps cannot be created in these worlds
+  denied-worlds: []
+  # Re-validate the location is safe when a visitor teleports (recommended)
+  require-safe-location: true
+  # Players can rate a warp only after visiting it at least once this session
+  rating-requires-visit: true
+  # Owners cannot rate or earn "visits" from themselves
+  count-owner-visits: false
+  # Default order of the explorer ("Ranking"): the best warps are listed first.
+  #   score = rating-weight * quality(stars) + usage-weight * usage(recent visits)
+  # quality is a smoothed average of the 1-5 star votes (one lucky vote cannot beat many good ones);
+  # usage counts visits in the last <window-days> days on a log scale, so old fame fades.
+  ranking:
+    rating-weight: 0.55
+    usage-weight: 0.45
+    window-days: 7
+
+# --- Menus -----------------------------------------------------------------
+menus:
+  # Allow [CONSOLE_COMMAND] actions in menu files. These run as console, so only
+  # enable if you trust everyone who can edit files in plugins/SourceWarp/menus.
+  allow-console-actions: false
+  # Animations: a menu can set update-interval (ticks) in its YAML; this is the
+  # lowest value accepted so a typo cannot flood the server.
+  min-update-interval-ticks: 10
+  # Seconds a chat prompt (rename, search...) waits for input
+  prompt-timeout-seconds: 30
+
+# --- Notifications ---------------------------------------------------------
+# Per event: which channels are used (chat, actionbar, title). Titles use the
+# keys titles.<event>.title / titles.<event>.subtitle of the language file.
+notifications:
+  teleport-success:     { chat: true,  actionbar: false, title: false }
+  teleport-cancelled:   { chat: true,  actionbar: true,  title: false }
+  warp-created:         { chat: true,  actionbar: false, title: true }
+  home-created:         { chat: true,  actionbar: false, title: false }
+  tpa-received:         { chat: true,  actionbar: false, title: false }
+  rating-received:      { chat: true,  actionbar: true,  title: false }
+  rtp-found:            { chat: true,  actionbar: false, title: false }
+
+# --- Integrations ----------------------------------------------------------
+integrations:
+  vault: true
+  placeholderapi: true
+  worldguard: true
+  multiverse: true
+  worldedit: true
+  # What to do when another plugin (Essentials, CMI...) registered the same command as SourceWarp (/home, /warp, /spawn, /back, /tpa...):
+  #   takeover = SourceWarp answers those commands (recommended, applied after every plugin loaded)
+  #   warn     = leave them alone and only print the conflict in the console
+  #   off      = do nothing
+  command-conflicts: takeover
+
+# Log every administrative action (/tp, /tphere, /tpall, edits, deletes) to the database
+audit-log: true
