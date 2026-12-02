@@ -1,8 +1,8 @@
 # SourceWarp
 
-Suite premium de teletransportación para **Paper 1.21+** (Java 21): warps del servidor, warps de jugadores con sistema de tiendas, homes, TPA, RTP, spawn, portales, `/back`, panel de administración y un motor de menús configurable por YAML.
+Suite premium de teletransportación para **Paper 1.21+** (Java 21): warps del servidor, warps de jugadores con valoración por estrellas, homes, TPA, RTP, spawn, portales, `/back`, panel de administración y un motor de menús configurable por YAML.
 
-*English: premium teleportation suite for Paper 1.21+ (Java 21) — server warps, player warps & shops, homes, TPA, RTP, spawn, portals, `/back`, admin panel, YAML-driven GUI. Full English language file included (`language: en`).*
+*English: premium teleportation suite for Paper 1.21+ (Java 21) — server warps, player warps with star ratings, homes, TPA, RTP, spawn, portals, `/back`, admin panel, YAML-driven GUI. Full English language file included (`language: en`).*
 
 ## Instalación
 
@@ -34,24 +34,35 @@ Vault (economía) · PlaceholderAPI · Multiverse-Core · WorldGuard.
 |---|---|
 | Warps del servidor | CRUD, icono, categoría, coste, permiso, cooldown, límite de usos, públicos/privados, destacados, visitas, registro |
 | Warps de jugadores | Propietario, descripción, icono, categoría, precio de entrada, visitas, valoraciones (1-5), favoritos, estadísticas, ingresos, activar/desactivar, privacidad, reportes, suspensión por admins |
-| Tiendas y negocios | 11 categorías por defecto totalmente editables (`categories.yml`), explorador de tiendas, tiendas populares |
-| Descubrimiento | Populares, más visitados, recientes, mejor valorados, recomendados, favoritos, mis warps, búsqueda, filtros (categoría/precio/propietario), orden asc/desc, paginación |
+| Categorías | 11 categorías por defecto totalmente editables (`categories.yml`) |
+| Descubrimiento | `/pwarp` muestra primero los warps mejor valorados (1-5 ★) y más usados en los últimos 7 días (`player-warps.ranking` en config.yml); también recientes, favoritos, mis warps, búsqueda, filtros (categoría/precio/propietario/estrellas mínimas), orden asc/desc, paginación |
 | Economía (Vault) | Coste de creación/uso/modificación, pago al propietario con comisión, descuentos por permiso, creación gratis por permiso, límites de precio, historial persistente, cobros con *commit/rollback* |
 | Homes | Crear/borrar/renombrar, GUI, iconos, descripciones, favoritas, límites por permiso, costes, cooldowns, mundos prohibidos |
 | TPA | `/tpa /tpahere /tpaccept /tpdeny /tpacancel /tptoggle /tpignore`, expiración, anti-spam, mensajes clicables, GUI, bloqueo de jugadores |
 | RTP | Config por mundo, radio mín/máx, búsqueda segura acotada, WorldGuard, cooldown, coste, límites por permiso, efectos |
 | Spawn | Global, por mundo y por grupo (permiso), al entrar, respawn, coste/cooldown |
-| Portales | Selección de región con varita propia (sin WorldEdit), destino, cooldown, partículas, sonidos, permisos, coste, entre mundos (Multiverse opcional) |
+| Portales | Todo editable desde menús GUI (`/portal`): región con varita o WorldEdit/WorldGuard, contorno visible, relleno (agua, lava, portal del Nether/End, telaraña), partículas y sonidos por portal, comandos (jugador, mensaje, consola, op) con permisos y bloqueos de seguridad, destino, cooldown, coste, permisos |
+| Compatibilidad | WorldEdit y WorldGuard (importar regiones), Multiverse, Essentials/CMI (los comandos repetidos se resuelven con `integrations.command-conflicts`), aviso si hay otros plugins de portales |
+
+**Seguridad de los comandos de portal:** jugador y mensaje no pueden escalar privilegios; consola y op exigen permisos propios (`sourcewarp.portal.commands.console` / `.op`, que no se dan ni a los operadores por defecto), op está desactivado en `teleport.yml`, `op/stop/execute/lp…` están siempre bloqueados para consola/op, las variables son un conjunto cerrado y el op temporal se recupera si el servidor cae.
 | Admin tp | `/tp /tphere /tpall /back /top`, historial de ubicaciones, `/back` tras muerte configurable |
-| Seguridad | Servicio central de teletransporte: ubicación segura, mundo existente, permisos, regiones, costes, anti-spam, cooldown, warmup cancelable |
+| Seguridad | Servicio central de teletransporte (ver `docs/ARCHITECTURE.md`): ubicación segura, mundo existente, permisos, regiones, costes, anti-spam, cooldown, warmup cancelable |
 | GUI | 42 menús YAML editables, acciones tipo DeluxeMenus, condiciones, estados visuales, sonidos por acción |
 | PlaceholderAPI | `%sourcewarp_warps_total%`, `_player_warps`, `_player_homes`, `_player_visits`, `_player_earnings`, `_favorites`, `_tpa_pending`, `_rtp_world` |
 
-## Estado
+## Documentación
 
-- Maven no se ejecutó en el entorno de desarrollo: la primera compilación real es la de GitHub Actions. Si falla, el error aparece en la pestaña Actions.
-- No se ha probado en un servidor real. Spigot y Folia no están soportados (`folia-supported: false`).
-- Permisos: están declarados en `src/main/resources/plugin.yml`. Límites por permiso: `sourcewarp.limit.homes.<n>`, `sourcewarp.limit.playerwarps.<n>`, `sourcewarp.discount.<porcentaje>`.
+- [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md) — todos los permisos y nodos numéricos.
+- [`docs/MENUS.md`](docs/MENUS.md) — formato de menús, acciones, condiciones y seguridad.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitectura, hilos, almacenamiento, decisiones de compatibilidad.
+
+## Estado y verificación (honesto)
+
+- Código y pruebas están pensados para compilar con `mvn verify` en GitHub Actions. **Maven no se ejecutó en el entorno de desarrollo** (sin acceso a los repositorios Maven); la comprobación previa fue `javac` contra las fuentes de la API de Paper y no reportó errores en el código del proyecto.
+- Pruebas ejecutadas localmente (JUnit 5, 80 pruebas, todas correctas): seguridad de ubicaciones, cooldowns, texto/saneado, condiciones de menús, límites por permiso, filtros/orden/paginación, economía (commit, rollback, doble cobro, fallo de pago, conservación del dinero), almacenamiento SQLite real (migraciones, persistencia, valoraciones, favoritos, ledger) y validación de todos los YAML (paridad es/en, MiniMessage, referencias y acciones de menús).
+- `MenuParsingTest` (usa `YamlConfiguration` de Bukkit) solo se ejecuta en CI.
+- **No probado en un servidor real**: no se ha arrancado Paper, por lo que Vault, PlaceholderAPI, WorldGuard, Multiverse, MySQL/MariaDB, la apariencia real de los menús y los eventos en vivo (warmup, portales, TPA con jugadores conectados) no están verificados en ejecución. No se promete compatibilidad con Spigot ni con Folia (`folia-supported: false`): el plugin usa la API de Paper/Bukkit y no se ha probado en otras plataformas.
+- Prueba la primera build en un servidor de pruebas antes de producción y abre un issue con el log si algo falla.
 
 ## Licencia
 
