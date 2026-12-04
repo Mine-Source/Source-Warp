@@ -1,0 +1,9 @@
+# messages.yml - OPTIONAL overrides. Anything written here wins over languages/<lang>.yml for every language.
+# Use the same key paths as the language files, e.g.:
+#
+# prefix: "<gradient:#36D1DC:#5B86E5><bold>MYSERVER</bold></gradient> <dark_gray>» "
+# teleport:
+#   success: "<prefix><green>Welcome!"
+#
+# Leave empty to use the language files untouched.
+{}

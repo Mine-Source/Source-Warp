@@ -1,0 +1,196 @@
+# ============================================================================
+#  SourceWarp - teleport behaviour (shared by every module)
+#  Per-action keys: warmup (seconds), cooldown (seconds)
+#  Bypass: sourcewarp.bypass.warmup / sourcewarp.bypass.cooldown / sourcewarp.bypass.cost
+# ============================================================================
+
+safety:
+  # Insecure teleports: a server warp (/warp edit <name> insecure true) or a portal (menu button or /portal edit <name> insecure true)
+  # can be flagged "insecure" and then players arrive at the exact saved spot with no safe-spot search (sky arenas, void, lava parkour).
+  # Players with sourcewarp.bypass.safety skip the check on every teleport. Player warps can never be insecure.
+  # Check that the destination is safe (solid floor, 2 free blocks, no lava/fire/cactus...)
+  enabled: true
+  # If the destination is unsafe, search for a safe spot within this radius (0 = just refuse)
+  search-radius: 3
+  # Worlds in which teleporting is never allowed (list of world names)
+  blocked-worlds: []
+  # Blocks considered dangerous to stand on / in
+  dangerous-blocks: [LAVA, FIRE, SOUL_FIRE, CACTUS, MAGMA_BLOCK, CAMPFIRE, SOUL_CAMPFIRE, SWEET_BERRY_BUSH, WITHER_ROSE, POWDER_SNOW, COBWEB]
+  # Prevent teleporting into a different world from a world listed here
+  forbidden-source-worlds: []
+
+warmup:
+  # Cancel conditions (each can be turned off)
+  cancel-on-move: true
+  # Movement tolerance in blocks (ignores head rotation and tiny drifts)
+  move-tolerance: 0.3
+  cancel-on-damage: true
+  cancel-on-attack: true
+  cancel-on-world-change: true
+  # Show a bossbar countdown in addition to chat/actionbar messages
+  bossbar: true
+  bossbar-color: BLUE
+  bossbar-style: SOLID
+  actionbar: true
+  # Chat message each second (can be noisy)
+  chat-progress: false
+
+# Prevent exploits / spam
+protection:
+  # Minimum milliseconds between two teleport commands from one player
+  command-spam-ms: 750
+  # Maximum simultaneous pending teleports per player (always 1; kept for clarity)
+  one-pending-per-player: true
+
+# Teleport actions. warmup = seconds to wait, cooldown = seconds between uses.
+actions:
+  warp:        { warmup: 3, cooldown: 0 }
+  player-warp: { warmup: 3, cooldown: 5 }
+  home:        { warmup: 3, cooldown: 5 }
+  tpa:         { warmup: 3, cooldown: 10 }
+  rtp:         { warmup: 5, cooldown: 300 }
+  spawn:       { warmup: 3, cooldown: 0 }
+  back:        { warmup: 3, cooldown: 10 }
+  portal:      { warmup: 0, cooldown: 3 }
+  admin:       { warmup: 0, cooldown: 0 }
+
+effects:
+  # Visual / sound effects at departure and arrival
+  departure-particle: PORTAL
+  arrival-particle: REVERSE_PORTAL
+  particle-count: 40
+  departure-sound: ENTITY_ENDERMAN_TELEPORT
+  arrival-sound: ENTITY_PLAYER_LEVELUP
+
+# /back
+back:
+  # Remember the position when teleporting through these actions
+  save-on-teleport: true
+  save-on-death: true
+  # History length kept per player (persisted)
+  history-size: 10
+  # Players need sourcewarp.back.death to return to the death location
+  death-requires-permission: true
+
+# Homes
+homes:
+  denied-worlds: []
+  # Cost to set / teleport to a home (needs Vault; see economy.yml for discounts)
+  set-cost: 0.0
+  teleport-cost: 0.0
+
+# TPA
+tpa:
+  # Seconds before a request expires
+  expire-seconds: 60
+  # Seconds between sending requests to the same player (anti-spam)
+  per-target-cooldown-seconds: 15
+  # Max pending incoming requests a player can hold
+  max-incoming: 5
+  # Open a confirmation menu before the receiver accepts (when they click the chat button)
+  confirm-gui: false
+  # Allow tpa across worlds
+  cross-world: true
+  # false = refuse when the target stands somewhere unsafe (swimming, flying, no floor within safety.search-radius).
+  # true  = teleport to the exact spot of the target player anyway (safety checks skipped for TPA).
+  allow-unsafe-target: false
+  cost: 0.0
+
+# Random teleport. Every world has its own section; "default" applies to unspecified keys.
+rtp:
+  enabled-worlds: [world]
+  # Maximum attempts to find a safe spot (hard cap, keeps the main thread safe)
+  max-attempts: 12
+  # Chunks are loaded asynchronously; this timeout stops a stuck search
+  timeout-seconds: 15
+  cost: 0.0
+  # Particles/sounds shown on arrival
+  effects: true
+  # Permission limit: sourcewarp.rtp.limit.<n> = uses per day (0 = unlimited / default)
+  daily-limit-default: 0
+  default:
+    min-radius: 200
+    max-radius: 3000
+    center-x: 0
+    center-z: 0
+    # Biomes that are never used
+    blocked-biomes: [OCEAN, DEEP_OCEAN, FROZEN_OCEAN, WARM_OCEAN, LUKEWARM_OCEAN, COLD_OCEAN, DEEP_COLD_OCEAN, DEEP_FROZEN_OCEAN, DEEP_LUKEWARM_OCEAN, RIVER, FROZEN_RIVER]
+    # Respect WorldGuard regions (skip any location inside a region)
+    avoid-regions: true
+  worlds:
+    world:
+      max-radius: 5000
+    world_nether:
+      min-radius: 100
+      max-radius: 1500
+      # Nether search is limited to this Y range (avoid the roof)
+      min-y: 32
+      max-y: 120
+
+# Spawn
+spawn:
+  # Teleport to spawn on first join / every join
+  teleport-on-first-join: true
+  teleport-on-join: false
+  # Respawn at spawn when the player has no bed/anchor
+  respawn-at-spawn: true
+  # Always respawn at spawn even if a bed exists
+  force-respawn-at-spawn: false
+  cost: 0.0
+  # Spawn used when no spawn is configured: world spawn of this world
+  fallback-world: world
+  # Permission-specific spawns: define with /setspawn group <name>, players with
+  # sourcewarp.spawn.group.<name> use it (first match by priority below)
+  group-priority: []
+  effects: true
+
+# Portals
+portals:
+  # Seconds between a portal being able to trigger for the same player
+  trigger-cooldown-seconds: 3
+  # Seconds between particle spawns (0 = off)
+  particle-interval-ticks: 10
+  # Default particle / sound of a portal that has none of its own (editable per portal in the menu)
+  particle: PORTAL
+  sound: ENTITY_ENDERMAN_TELEPORT
+  # Maximum volume (in blocks) of a portal region, protects against typos
+  max-volume: 20000
+  # Selection wand item
+  wand-material: BLAZE_ROD
+
+  # Seconds the selection outline stays visible after the last click when the wand is not in hand
+  selection-visible-seconds: 120
+
+  # Blocks inside the region (water, lava, portal panes...). Only air is ever replaced.
+  fill:
+    enabled: true
+    max-blocks: 8192
+    blocks-per-tick: 1024
+    # Remove the portal's water/lava/etc. when the portal is deleted. Note: this removes ALL blocks of that kind inside
+    # the region, including ones that were there before the portal. false = leave the blocks in place.
+    clear-on-delete: true
+    # Same when the region is redefined (the old area is emptied first)
+    clear-on-region-change: true
+
+  # Particles a portal may use (only particles that need no extra data work). Extend it if you like.
+  allowed-particles: [PORTAL, REVERSE_PORTAL, END_ROD, ENCHANT, FLAME, SOUL_FIRE_FLAME, SMOKE, CLOUD, HAPPY_VILLAGER, HEART,
+    NOTE, WITCH, DRIPPING_WATER, DRIPPING_LAVA, BUBBLE, SPLASH, FIREWORK, TOTEM_OF_UNDYING, ELECTRIC_SPARK, SNOWFLAKE, CHERRY_LEAVES,
+    SCULK_SOUL, GLOW, LAVA, CRIT, DRAGON_BREATH, SQUID_INK, ASH, WHITE_ASH, FALLING_SPORE_BLOSSOM]
+  # Sounds offered in the sound picker (any vanilla sound can still be typed)
+  sound-presets: [ENTITY_ENDERMAN_TELEPORT, BLOCK_PORTAL_TRAVEL, BLOCK_PORTAL_TRIGGER, BLOCK_END_PORTAL_SPAWN, ENTITY_EVOKER_CAST_SPELL,
+    ENTITY_ILLUSIONER_MIRROR_MOVE, ITEM_CHORUS_FRUIT_TELEPORT, ENTITY_PLAYER_LEVELUP, BLOCK_BEACON_ACTIVATE, BLOCK_AMETHYST_BLOCK_CHIME,
+    ENTITY_EXPERIENCE_ORB_PICKUP, UI_TOAST_CHALLENGE_COMPLETE, ENTITY_FIREWORK_ROCKET_LAUNCH, BLOCK_NOTE_BLOCK_BELL, ENTITY_WARDEN_SONIC_BOOM]
+
+  # Commands a portal can run when a player uses it. Read docs in README: console/op are powerful.
+  commands:
+    # Master switch. false = portals never run commands (stored ones are ignored)
+    enabled: true
+    # PLAYER (the player runs it) and MESSAGE are safe. CONSOLE and OP need their own permission too
+    # (sourcewarp.portal.commands.console / .op, not granted to anyone by default, not even operators)
+    allow-console: true
+    # OP gives the player temporary operator status while the command runs. Dangerous: keep false unless you need it.
+    allow-op: false
+    # Extra command roots that can never be run as console/op (op, stop, execute, lp, ... are always blocked)
+    blocked-commands: [kill, fill, setblock, clone, data]
+    # Log every portal command execution in the console
+    log-executions: true

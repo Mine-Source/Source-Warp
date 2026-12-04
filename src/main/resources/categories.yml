@@ -1,0 +1,65 @@
+# ============================================================================
+#  SourceWarp - categories for player warps (fully editable)
+#  key: lower-case id stored in the database. Deleting a category here moves
+#  its warps to the "default-category" when they are displayed.
+#  name: MiniMessage, either a text or per-language map.
+# ============================================================================
+default-category: other
+
+categories:
+  shops:
+    icon: EMERALD
+    name: { es: "<#2ECC71>Tiendas", en: "<#2ECC71>Shops" }
+    description: { es: "Tiendas generales de jugadores", en: "General player shops" }
+  ores:
+    icon: DIAMOND
+    name: { es: "<#5DADE2>Minerales", en: "<#5DADE2>Ore shops" }
+    description: { es: "Venta de minerales y lingotes", en: "Ores and ingots for sale" }
+  food:
+    icon: GOLDEN_CARROT
+    name: { es: "<#F5B041>Comida", en: "<#F5B041>Food shops" }
+    description: { es: "Comida y cultivos", en: "Food and crops" }
+  blocks:
+    icon: BRICKS
+    name: { es: "<#CA6F1E>Bloques", en: "<#CA6F1E>Block shops" }
+    description: { es: "Bloques de construcción", en: "Building blocks" }
+  rare:
+    icon: NETHER_STAR
+    name: { es: "<#AF7AC5>Objetos raros", en: "<#AF7AC5>Rare items" }
+    description: { es: "Objetos únicos y difíciles de conseguir", en: "Unique and hard-to-get items" }
+  casinos:
+    icon: GOLD_INGOT
+    name: { es: "<#F4D03F>Casinos", en: "<#F4D03F>Casinos" }
+    description: { es: "Solo informativo. SourceWarp no gestiona apuestas.", en: "Informational only. SourceWarp does not handle gambling." }
+  farms:
+    icon: WHEAT
+    name: { es: "<#58D68D>Granjas", en: "<#58D68D>Farms" }
+    description: { es: "Granjas de mobs y cultivos", en: "Mob and crop farms" }
+  bases:
+    icon: RED_BED
+    name: { es: "<#EC7063>Bases", en: "<#EC7063>Bases" }
+    description: { es: "Bases y hogares de jugadores", en: "Player bases" }
+  builds:
+    icon: QUARTZ_BLOCK
+    name: { es: "<#85C1E9>Construcciones", en: "<#85C1E9>Builds" }
+    description: { es: "Obras y construcciones destacadas", en: "Notable builds" }
+  services:
+    icon: VILLAGER_SPAWN_EGG
+    name: { es: "<#48C9B0>Servicios", en: "<#48C9B0>Services" }
+    description: { es: "Servicios ofrecidos por jugadores", en: "Services offered by players" }
+  other:
+    icon: ENDER_PEARL
+    name: { es: "<#AAB7B8>Otros", en: "<#AAB7B8>Other" }
+    description: { es: "Todo lo demás", en: "Everything else" }
+
+# Server-warp categories (used for filtering /warps)
+server-categories:
+  general:
+    icon: COMPASS
+    name: { es: "<#5B86E5>General", en: "<#5B86E5>General" }
+  events:
+    icon: FIREWORK_ROCKET
+    name: { es: "<#F4D03F>Eventos", en: "<#F4D03F>Events" }
+  minigames:
+    icon: DIAMOND_SWORD
+    name: { es: "<#EC7063>Minijuegos", en: "<#EC7063>Minigames" }

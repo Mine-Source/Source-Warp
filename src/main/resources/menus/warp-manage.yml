@@ -1,0 +1,125 @@
+# SourceWarp menu: warp-manage
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.warp-manage.title"
+size: 45
+context: PLAYER_WARP
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  head:
+    slot: 4
+    material: "<icon>"
+    name: "@gui.warp-manage.head.name"
+    lore: "@gui.warp-manage.head.lore"
+  active:
+    slot: 22
+    material: LEVER
+    name: "@gui.warp-manage.active.name"
+    lore: "@gui.warp-manage.active.lore"
+    actions:
+    - "[PWARP_TOGGLE_ACTIVE]"
+    view-requirement: "<can_manage> == true"
+  privacy:
+    slot: 24
+    material: IRON_DOOR
+    name: "@gui.warp-manage.privacy.name"
+    lore: "@gui.warp-manage.privacy.lore"
+    actions:
+    - "[PWARP_TOGGLE_PRIVACY]"
+    view-requirement: "<can_manage> == true"
+  visit:
+    slot: 20
+    material: ENDER_PEARL
+    name: "@gui.warp-manage.visit.name"
+    lore: "@gui.warp-manage.visit.lore"
+    actions:
+    - "[PWARP_VISIT]"
+    view-requirement: "<can_manage> == true"
+  view:
+    slot: 16
+    material: SPYGLASS
+    name: "@gui.warp-manage.view.name"
+    lore: "@gui.warp-manage.view.lore"
+    actions:
+    - "[OPEN_MENU] warp-view <warp_id>"
+    view-requirement: "<can_manage> == true"
+  delete:
+    slot: 31
+    material: TNT
+    name: "@gui.warp-manage.delete.name"
+    lore: "@gui.warp-manage.delete.lore"
+    actions:
+    - "[ASK_CONFIRM]"
+    confirm-actions:
+    - "[PWARP_DELETE] my-warps"
+    confirm-message: "@gui.confirm.delete-warp"
+    view-requirement: "<can_manage> == true"
+  rename:
+    slot: 10
+    material: NAME_TAG
+    name: "@gui.warp-manage.rename.name"
+    lore: "@gui.warp-manage.rename.lore"
+    actions:
+    - "[PROMPT] pwarp-rename"
+    view-requirement: "<can_manage> == true"
+  describe:
+    slot: 11
+    material: WRITABLE_BOOK
+    name: "@gui.warp-manage.describe.name"
+    lore: "@gui.warp-manage.describe.lore"
+    actions:
+    - "[PROMPT] pwarp-describe"
+    view-requirement: "<can_manage> == true"
+  icon:
+    slot: 12
+    material: ITEM_FRAME
+    name: "@gui.warp-manage.icon.name"
+    lore: "@gui.warp-manage.icon.lore"
+    actions:
+    - "[PWARP_SET_ICON]"
+    view-requirement: "<can_manage> == true"
+  category:
+    slot: 13
+    material: BOOKSHELF
+    name: "@gui.warp-manage.category.name"
+    lore: "@gui.warp-manage.category.lore"
+    actions:
+    - "[OPEN_MENU] warp-category <warp_id>"
+    view-requirement: "<can_manage> == true"
+  price:
+    slot: 14
+    material: GOLD_INGOT
+    name: "@gui.warp-manage.price.name"
+    lore: "@gui.warp-manage.price.lore"
+    actions:
+    - "[PROMPT] pwarp-price"
+    view-requirement: "<can_manage> == true"
+  relocate:
+    slot: 15
+    material: ENDER_EYE
+    name: "@gui.warp-manage.relocate.name"
+    lore: "@gui.warp-manage.relocate.lore"
+    actions:
+    - "[PWARP_RELOCATE]"
+    view-requirement: "<can_manage> == true"
+  back:
+    slot: 36
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"
+  close:
+    slot: 44
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"

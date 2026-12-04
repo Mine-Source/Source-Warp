@@ -1,0 +1,265 @@
+name: SourceWarp
+version: '${project.version}'
+main: dev.sourcewarp.core.SourceWarpPlugin
+api-version: '1.21'
+authors: [SourceWarp]
+description: Premium teleportation suite - warps, player warps with ranking, homes, TPA, RTP, spawn and portals.
+folia-supported: false
+softdepend: [Vault, PlaceholderAPI, Multiverse-Core, WorldGuard, WorldEdit]
+# Load before the big all-in-one plugins so shared commands (/home, /warp, /spawn...) resolve consistently
+loadbefore: [Essentials, CMI]
+# Downloaded by the server at startup (Paper plugin library loader).
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+  - org.mariadb.jdbc:mariadb-java-client:3.5.1
+
+commands:
+  sourcewarp:
+    description: SourceWarp main command and menu
+    aliases: [sw]
+    usage: /sourcewarp [help|reload|menu|lang|info]
+  swadmin:
+    description: SourceWarp administration
+    usage: /swadmin <subcommand>
+  warp:
+    description: Teleport to a server warp
+    usage: /warp [name]
+  warps:
+    description: Open the server warps menu
+  setwarp:
+    description: Create a server warp
+    usage: /setwarp <name>
+  delwarp:
+    description: Delete a server warp
+    usage: /delwarp <name>
+  warpedit:
+    description: Edit a server warp
+    usage: /warpedit <name> <property> <value>
+  home:
+    description: Teleport to a home
+    usage: /home [name]
+  homes:
+    description: Open your homes menu
+  sethome:
+    description: Set a home
+    usage: /sethome [name]
+  delhome:
+    description: Delete a home
+    usage: /delhome <name>
+  renamehome:
+    description: Rename a home
+    usage: /renamehome <old> <new>
+  tpa:
+    description: Request to teleport to a player
+    usage: /tpa <player>
+  tpahere:
+    description: Request a player to teleport to you
+    usage: /tpahere <player>
+  tpaccept:
+    description: Accept a teleport request
+    usage: /tpaccept [player]
+  tpdeny:
+    description: Deny a teleport request
+    usage: /tpdeny [player]
+  tpacancel:
+    description: Cancel your outgoing teleport request
+  tptoggle:
+    description: Toggle receiving teleport requests
+  tpignore:
+    description: Ignore teleport requests from a player
+    usage: /tpignore <player>
+  rtp:
+    description: Random teleport
+    usage: /rtp [world]
+  spawn:
+    description: Teleport to spawn
+  setspawn:
+    description: Set the spawn point
+    usage: /setspawn [global|world|group <name>]
+  back:
+    description: Return to your previous location
+    usage: /back [list|number]
+  top:
+    description: Teleport to the highest block
+  tp:
+    description: Administrative teleport
+    usage: /tp <player> | /tp <player> <target> | /tp <x> <y> <z> [world]
+  tphere:
+    description: Teleport a player to you
+    usage: /tphere <player>
+  tpall:
+    description: Teleport all players to you
+  playerwarp:
+    description: Player warps
+    aliases: [pwarp, pw]
+    usage: /pwarp [create|list|go|rate|...]
+  portal:
+    description: Portal management
+    usage: /portal <wand|create|delete|list|...>
+
+permissions:
+  sourcewarp.admin:
+    description: Full SourceWarp administration
+    default: op
+    children:
+      sourcewarp.admin.reload: true
+      sourcewarp.admin.warps: true
+      sourcewarp.admin.playerwarps: true
+      sourcewarp.admin.homes: true
+      sourcewarp.admin.portals: true
+      sourcewarp.admin.spawn: true
+      sourcewarp.admin.rtp: true
+      sourcewarp.admin.categories: true
+      sourcewarp.admin.info: true
+      sourcewarp.admin.tp: true
+      sourcewarp.admin.tpall: true
+      sourcewarp.admin.logs: true
+      sourcewarp.warp.create: true
+      sourcewarp.warp.delete: true
+      sourcewarp.warp.edit: true
+      sourcewarp.warp.admin: true
+      sourcewarp.playerwarp.unlimited: true
+      sourcewarp.home.unlimited: true
+      sourcewarp.bypass.cooldown: true
+      sourcewarp.bypass.cost: true
+      sourcewarp.bypass.warmup: true
+      sourcewarp.bypass.safety: true
+      sourcewarp.bypass.limit: true
+      sourcewarp.bypass.region: true
+      sourcewarp.bypass.spam: true
+      sourcewarp.bypass.world: true
+      sourcewarp.admin.limits: true
+      sourcewarp.portal.admin: true
+      sourcewarp.tpa.bypass: true
+      sourcewarp.back.death: true
+  sourcewarp.use:
+    description: Basic player access to SourceWarp features
+    default: true
+    children:
+      sourcewarp.menu: true
+      sourcewarp.warp.use: true
+      sourcewarp.playerwarp.use: true
+      sourcewarp.playerwarp.create: true
+      sourcewarp.playerwarp.rate: true
+      sourcewarp.playerwarp.favorite: true
+      sourcewarp.home.use: true
+      sourcewarp.home.set: true
+      sourcewarp.tpa.use: true
+      sourcewarp.rtp.use: true
+      sourcewarp.spawn.use: true
+      sourcewarp.back.use: true
+      sourcewarp.portal.use: true
+  sourcewarp.menu:
+    default: true
+  sourcewarp.warp.use:
+    default: true
+  sourcewarp.warp.create:
+    default: op
+  sourcewarp.warp.delete:
+    default: op
+  sourcewarp.warp.edit:
+    default: op
+  sourcewarp.warp.admin:
+    default: op
+  sourcewarp.playerwarp.use:
+    default: true
+  sourcewarp.playerwarp.create:
+    default: true
+  sourcewarp.playerwarp.rate:
+    default: true
+  sourcewarp.playerwarp.favorite:
+    default: true
+  sourcewarp.playerwarp.unlimited:
+    default: op
+  sourcewarp.home.use:
+    default: true
+  sourcewarp.home.set:
+    default: true
+  sourcewarp.home.unlimited:
+    default: op
+  sourcewarp.tpa.use:
+    default: true
+  sourcewarp.rtp.use:
+    default: true
+  sourcewarp.spawn.use:
+    default: true
+  sourcewarp.spawn.set:
+    default: op
+  sourcewarp.back.use:
+    default: true
+  sourcewarp.back.death:
+    default: op
+  sourcewarp.top.use:
+    default: op
+  sourcewarp.portal.manage:
+    default: op
+  sourcewarp.bypass.cooldown:
+    default: op
+  sourcewarp.bypass.cost:
+    default: op
+  sourcewarp.bypass.warmup:
+    default: op
+  sourcewarp.bypass.safety:
+    default: op
+  sourcewarp.admin.reload:
+    default: op
+  sourcewarp.admin.warps:
+    default: op
+  sourcewarp.admin.playerwarps:
+    default: op
+  sourcewarp.admin.homes:
+    default: op
+  sourcewarp.admin.portals:
+    default: op
+  sourcewarp.admin.spawn:
+    default: op
+  sourcewarp.admin.rtp:
+    default: op
+  sourcewarp.admin.categories:
+    default: op
+  sourcewarp.admin.info:
+    default: op
+  sourcewarp.admin.tp:
+    default: op
+  sourcewarp.admin.tpall:
+    default: op
+  sourcewarp.admin.logs:
+    default: op
+  sourcewarp.bypass.limit:
+    description: Ignore warp/home count limits
+    default: false
+  sourcewarp.bypass.region:
+    description: Ignore WorldGuard region restrictions on teleports
+    default: false
+  sourcewarp.bypass.spam:
+    description: Ignore the teleport anti-spam protection
+    default: false
+  sourcewarp.bypass.world:
+    description: Ignore per-action world allow/deny lists
+    default: false
+  sourcewarp.admin.limits:
+    description: Configure limits from the admin menus
+    default: false
+  sourcewarp.portal.admin:
+    description: Create, edit and delete portals
+    default: false
+  sourcewarp.portal.use:
+    description: Walk through portals
+    default: true
+  # Portal commands run later for OTHER players, so these are never granted automatically (not even to operators or
+  # through wildcards): give them explicitly (e.g. with your permissions plugin) to the few people who need them.
+  sourcewarp.portal.commands:
+    description: Add/remove PLAYER and MESSAGE commands on portals (safe types)
+    default: false
+  sourcewarp.portal.commands.console:
+    description: Add/remove CONSOLE commands on portals (runs with full console power)
+    default: false
+  sourcewarp.portal.commands.op:
+    description: Add/remove OP commands on portals (also needs portals.commands.allow-op in teleport.yml)
+    default: false
+  sourcewarp.tpa.bypass:
+    description: Teleport-request targets cannot refuse you (toggle/ignore bypass)
+    default: false
+  sourcewarp.playerwarp.free:
+    description: Create player warps without paying the creation fee
+    default: false

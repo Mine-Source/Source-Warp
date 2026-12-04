@@ -1,0 +1,136 @@
+# SourceWarp menu: my-warps
+# Edit freely, then run /swadmin reload. Texts written as @some.key are read from languages/<lang>.yml (so they follow
+# the player's language); plain text is used as written. Placeholders: <name> style. Click lists: left-click-actions,
+# right-click-actions, shift-left-click-actions, shift-right-click-actions, actions (any click).
+# Actions: [OPEN_MENU] x, [CLOSE_MENU], [BACK], [NEXT_PAGE], [PREVIOUS_PAGE], [REFRESH_MENU], [MESSAGE] text,
+# [PLAY_SOUND] name, [TELEPORT] ..., [SET_FILTER], [SET_SORT], [TOGGLE_FAVORITE], [PURCHASE], [CONFIRM], [CANCEL],
+# [PLAYER_COMMAND] / [RUN_COMMAND] cmd (run as the player, never above their permissions). [CONSOLE_COMMAND] is ignored
+# unless menus.allow-console-actions is true in config.yml.
+# Delete this file to restore the default on next start.
+title: "@gui.my-warps.title"
+size: 54
+mode: mine
+open-requirement: perm sourcewarp.playerwarp.use
+fill:
+  material: BLACK_STAINED_GLASS_PANE
+  name: ""
+items:
+  search:
+    slot: 2
+    material: OAK_SIGN
+    name: "@gui.my-warps.search.name"
+    lore: "@gui.my-warps.search.lore"
+    left-click-actions:
+    - "[PROMPT] search"
+    right-click-actions:
+    - "[SET_FILTER] search -"
+    - "[REFRESH_MENU]"
+  categories:
+    slot: 3
+    material: BOOKSHELF
+    name: "@gui.my-warps.categories.name"
+    lore: "@gui.my-warps.categories.lore"
+    actions:
+    - "[OPEN_MENU] categories"
+  filters:
+    slot: 4
+    material: HOPPER
+    name: "@gui.my-warps.filters.name"
+    lore: "@gui.my-warps.filters.lore"
+    actions:
+    - "[OPEN_MENU] filters"
+  sort:
+    slot: 5
+    material: COMPARATOR
+    name: "@gui.my-warps.sort.name"
+    lore: "@gui.my-warps.sort.lore"
+    left-click-actions:
+    - "[OPEN_MENU] sort"
+    right-click-actions:
+    - "[SET_SORT] toggle-order"
+  clear:
+    slot: 6
+    material: REDSTONE_TORCH
+    name: "@gui.my-warps.clear.name"
+    lore: "@gui.my-warps.clear.lore"
+    view-requirement: "<filters_active> == true"
+    actions:
+    - "[SET_FILTER] clear"
+  back:
+    slot: 45
+    material: ARROW
+    name: "@gui.common.back.name"
+    lore: "@gui.common.back.lore"
+    actions:
+    - "[BACK]"
+  home:
+    slot: 46
+    material: NETHER_STAR
+    name: "@gui.common.home.name"
+    lore: "@gui.common.home.lore"
+    actions:
+    - "[OPEN_MENU] main"
+  prev:
+    slot: 48
+    material: SPECTRAL_ARROW
+    name: "@gui.common.prev.name"
+    lore: "@gui.common.prev.lore"
+    view-requirement: "<page> > 1"
+    actions:
+    - "[PREVIOUS_PAGE]"
+  page:
+    slot: 49
+    material: PAPER
+    name: "@gui.common.page.name"
+    lore: "@gui.common.page.lore"
+    actions: []
+  next:
+    slot: 50
+    material: SPECTRAL_ARROW
+    name: "@gui.common.next.name"
+    lore: "@gui.common.next.lore"
+    view-requirement: "<page> < <pages>"
+    actions:
+    - "[NEXT_PAGE]"
+  close:
+    slot: 53
+    material: BARRIER
+    name: "@gui.common.close.name"
+    actions:
+    - "[CLOSE_MENU]"
+  create:
+    slot: 7
+    material: LIME_DYE
+    name: "@gui.my-warps.create.name"
+    lore: "@gui.my-warps.create.lore"
+    actions:
+    - "[PROMPT] pwarp-create"
+    view-requirement: perm sourcewarp.playerwarp.create
+content:
+  source: PLAYER_WARPS
+  slots:
+  - 10-16
+  - 19-25
+  - 28-34
+  - 37-43
+  item:
+    material: "<icon>"
+    name: "@gui.pw.name"
+    lore: "@gui.pw.lore-mine"
+    states:
+    - condition: "<active> == false"
+      material: GRAY_DYE
+    - condition: "<is_favorite> == true"
+      glow: true
+    left-click-actions:
+    - "[OPEN_MENU] warp-manage <warp_id>"
+    shift-left-click-actions:
+    - "[PWARP_VISIT]"
+  loading:
+    material: CLOCK
+    name: "@gui.common.loading.name"
+    lore: "@gui.common.loading.lore"
+  empty:
+    material: BARRIER
+    name: "@gui.common.empty.name"
+    lore: "@gui.common.empty.lore"

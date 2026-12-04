@@ -1,0 +1,33 @@
+# ============================================================================
+#  SourceWarp - economy (requires Vault + an economy plugin)
+#  Without Vault every cost is ignored and economy features show a configurable
+#  message; nothing is charged.
+# ============================================================================
+enabled: true
+
+# Ask for confirmation (showing the price) before a paid teleport started from a menu
+confirm-paid-teleports: true
+
+# Server commission taken from player-warp entry fees (percent of the price)
+commission-percent: 10.0
+
+player-warps:
+  create-cost: 500.0
+  # Changing name/description/icon/category/location costs
+  modify-cost: 50.0
+  relocate-cost: 100.0
+  # Price limits the owner can set for entry
+  min-price: 0.0
+  max-price: 100000.0
+  # Percentage of the creation cost refunded when deleting a warp (0-100)
+  delete-refund-percent: 0
+
+# Server warps: the per-warp "cost" is set in the warp itself (/warpedit <warp> cost <n>)
+
+# Discounts by permission: sourcewarp.discount.<percent> (highest wins, capped at 100)
+discount-permission-prefix: sourcewarp.discount.
+
+# Free creation / use
+#   sourcewarp.bypass.cost  -> never pay
+#   sourcewarp.playerwarp.free -> create player warps for free
+
