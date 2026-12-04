@@ -45,7 +45,7 @@ Un *plugin* es un programa que se añade a tu servidor para darle funciones nuev
 | **Portales** | Zonas del mundo que teletransportan al entrar, con relleno, partículas, sonidos y comandos | `/portal` |
 | **Back** | Volver al lugar anterior (también al morir, si lo permites) | `/back` |
 | **Top** | Subir al bloque más alto de tu posición | `/top` |
-| **Herramientas de staff** | Teletransportar a jugadores, reportes, estadísticas, registro de actividad | `/tp`, `/tphere`, `/tpall`, `/swadmin` |
+| **Herramientas de staff** | Teletransportar a jugadores, estadísticas, registro de actividad | `/tp`, `/tphere`, `/tpall`, `/swadmin` |
 
 Cosas que hace por ti sin que lo pidas:
 
@@ -94,7 +94,7 @@ Si eres administrador (operador), haz esto:
 3. **Prueba el menú:** `/sw` abre el menú principal. Todo se puede hacer desde ahí.
 4. **Elige el idioma del servidor:** en `plugins/SourceWarp/config.yml` cambia `language: es` por `en` si quieres inglés. Después usa `/sw reload`.
 5. **Activa el RTP en tus mundos:** en `teleport.yml`, sección `rtp`, la línea `enabled-worlds: [world]` es la lista de mundos donde funciona. Pon los nombres de tus mundos.
-6. **Mira el panel de admin:** `/swadmin` abre un menú con warps de jugadores, reportes, estadísticas, actividad y más.
+6. **Mira el panel de admin:** `/swadmin` abre un menú con warps de jugadores, estadísticas, actividad y más.
 
 Los jugadores normales **no necesitan configurar nada**: pueden usar `/sw` desde el primer momento.
 
@@ -123,8 +123,8 @@ Son lugares creados por otros jugadores: tiendas, granjas, casas, parkours... Se
 | Ir a uno | `/pwarp go <nombre>` o clic en el menú |
 | Ver los detalles (dueño, visitas, nota, precio) | `/pwarp info <nombre>` |
 | Valorarlo con 1 a 5 estrellas | `/pwarp rate <nombre> <1-5>` (antes debes haberlo visitado) |
-| Guardarlo en favoritos | `/pwarp favorite <nombre>` |
-| Reportar un warp inapropiado | `/pwarp report <nombre> <motivo>` |
+| Guardarlo en favoritos | `/pwarp favorite <nombre>` o click derecho en la tarjeta del warp (también en los warps de servidor) |
+| Ver solo tus favoritos | Botón ⭐ **Solo favoritos** dentro de *Warps de jugadores* y de *Warps del servidor* (respeta la categoría en la que estés), o `/pwarp favorites` |
 | Filtrar por categoría, precio, dueño o **estrellas mínimas** | Botón de filtros del menú |
 | Cambiar el orden (destacados, recientes, nota, precio, nombre, favoritos...) | Botón de orden del menú |
 
@@ -201,8 +201,6 @@ No tienen cuenta atrás ni cooldown.
 Abre un menú con:
 
 - **Warps de jugadores**: ver, suspender o devolver warps (`/swadmin suspend <warp>` / `release`).
-- **Reportes**: los warps denunciados por jugadores.
-- **Transacciones**: movimientos de dinero del plugin.
 - **Actividad / logs**: quién hizo qué (se guarda 30 días por defecto).
 - **Homes** de cualquier jugador.
 - **Límites** por jugador: `/swadmin limit` y `/swadmin limits <jugador>`.
@@ -313,7 +311,7 @@ Si creas un portal con un nombre que ya usaste antes, **empieza desde cero**: na
 Un *permiso* decide quién puede hacer qué. Se dan con un plugin de permisos (como **LuckPerms**). Los operadores (`/op`) tienen casi todos; los jugadores normales tienen los marcados como "todos".
 
 ### 7.1 Jugadores (todos los tienen por defecto)
-`sourcewarp.use` incluye: menú, warps, warps de jugadores (usar, crear, valorar, reportar, favoritos), homes, TPA, RTP, spawn y `/back`.
+`sourcewarp.use` incluye: menú, warps, warps de jugadores (usar, crear, valorar, favoritos), homes, TPA, RTP, spawn y `/back`.
 
 ### 7.2 Solo operadores por defecto
 | Permiso | Para qué |
@@ -322,7 +320,7 @@ Un *permiso* decide quién puede hacer qué. Se dan con un plugin de permisos (c
 | `sourcewarp.spawn.set` | `/setspawn` |
 | `sourcewarp.top.use` | `/top` |
 | `sourcewarp.back.death` | Volver al punto de muerte |
-| `sourcewarp.admin` | Todo el panel de admin (ver `sourcewarp.admin.*`: reload, warps, reportes, logs...) |
+| `sourcewarp.admin` | Todo el panel de admin (ver `sourcewarp.admin.*`: reload, warps, logs...) |
 | `sourcewarp.bypass.cooldown` / `.cost` / `.warmup` / `.safety` | Saltarse esperas, costes, cuenta atrás o la comprobación de lugar seguro |
 | `sourcewarp.playerwarp.unlimited` / `sourcewarp.home.unlimited` | Sin límite de warps / casas |
 
@@ -429,9 +427,13 @@ items:
 - Para distinguir clics: `left-click-actions`, `right-click-actions`, `shift-left-click-actions`...
 - Los objetos pueden tener `view-requirement` (por ejemplo `perm sourcewarp.admin`) para mostrarse solo a quien cumpla la condición.
 
-**Los menús que vienen incluidos:** principal, warps, warps de jugadores (explorador), mis warps, favoritos, recientes, valorados, filtros, orden, categorías, búsqueda, homes, TPA, RTP, spawn, ajustes, confirmaciones, portales (6 menús) y 10 menús de administración.
+**Los menús que vienen incluidos:** principal, warps, warps de jugadores (explorador), mis warps, filtros, orden, categorías, homes, TPA, RTP, spawn, ajustes, confirmaciones, portales (6 menús) y los menús de administración.
+
+> **A prueba de errores (poka-yoke):** los comandos que no se pueden deshacer (`/delwarp`, `/delhome`, `/portal delete`, `/tpall`, quitar una categoría) piden **repetir el mismo comando en 15 segundos**; en los menús se pide confirmación al borrar, y al **pagar un viaje** se muestra el precio antes de cobrar (`economy.yml` → `confirm-paid-teleports`). Los nombres duplicados, precios inválidos y radios de RTP incoherentes (mínimo ≥ máximo) se rechazan con un aviso. En portales, click otra vez sobre el mismo bloque con la varita (o `/portal clear`) borra la selección, y al crear el portal la selección desaparece sola.
 
 > Por seguridad, la acción `[CONSOLE_COMMAND]` en menús está **desactivada** (`menus.allow-console-actions: false`). Actívala solo si confías en todo el que pueda editar archivos de tu servidor.
+
+> **Si vienes de una versión anterior:** borra las carpetas `plugins/SourceWarp/menus` y `plugins/SourceWarp/languages` (haz copia si las editaste) y reinicia, para que se creen los menús y textos nuevos. La base de datos se actualiza sola.
 
 > Consejo: antes de tocar un menú, haz una copia del archivo. Si el plugin detecta un error en un menú, avisa en la consola con el nombre del archivo y la línea del problema, y sigue funcionando.
 
@@ -454,7 +456,6 @@ items:
 | Placeholder | Devuelve |
 |---|---|
 | `warps_total` / `playerwarps_total` / `portals_total` | Cuántos warps oficiales, de jugadores y portales hay |
-| `open_reports` | Reportes abiertos |
 | `player_warps` / `player_warps_limit` | Warps del jugador y su límite |
 | `player_homes` / `player_homes_limit` | Casas del jugador y su límite |
 | `player_visits` / `player_earnings` | Visitas y ganancias de sus warps |
@@ -470,7 +471,7 @@ Ejemplo: `Tus warps: %sourcewarp_player_warps%/%sourcewarp_player_warps_limit%`.
 
 ## 11. Base de datos
 
-SourceWarp guarda warps, casas, portales, valoraciones, visitas, reportes y transacciones.
+SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos.
 
 - **Por defecto: SQLite.** Es un archivo (`plugins/SourceWarp/sourcewarp.db`). **No necesitas hacer nada.** Ideal para un servidor.
 - **Opcional: MySQL / MariaDB.** Útil si varios servidores comparten datos. En `config.yml`:
@@ -556,7 +557,7 @@ Añade el mundo a `rtp.enabled-worlds` en `teleport.yml` y `/sw reload`.
 Sube `rtp.max-attempts` o `rtp.timeout-seconds`, o reduce los radios.
 
 **Los jugadores no pueden crear más warps.**
-Límite por defecto: 3. Dales `sourcewarp.limit.playerwarps.<n>`.
+Límite por defecto: 3 (`config.yml` → `limits.playerwarps-default`). Para dar más a un rango: `sourcewarp.limit.playerwarps.<n>` (ej. `/lp group vip permission set sourcewarp.limit.playerwarps.10 true`); si tiene varios, cuenta el mayor. `sourcewarp.playerwarp.unlimited` quita el límite.
 
 **No veo los portales que he creado.**
 Los portales no se ven por sí solos: para ver el contorno usa `/portal show <nombre>`; para que se vean siempre, activa las partículas en el menú del portal.
