@@ -107,6 +107,7 @@ permissions:
       sourcewarp.admin.playerwarps: true
       sourcewarp.admin.homes: true
       sourcewarp.admin.portals: true
+      sourcewarp.portal.admin: true
       sourcewarp.admin.spawn: true
       sourcewarp.admin.rtp: true
       sourcewarp.admin.categories: true
@@ -192,7 +193,10 @@ permissions:
   sourcewarp.top.use:
     default: op
   sourcewarp.portal.manage:
-    default: op
+    description: Legacy alias for SourceWarp portal administration
+    default: false
+    children:
+      sourcewarp.portal.admin: true
   sourcewarp.bypass.cooldown:
     default: op
   sourcewarp.bypass.cost:
