@@ -138,20 +138,21 @@ public final class ServerWarpRepository {
     }
 
     public void setFavorite(UUID player, String warpName, boolean favorite) {
-        db.write(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_server_favorites WHERE player = ? AND warp_name = ?")) {
+        db.write(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_server_favorites WHERE player = ? AND warp_name = ?")) {
                 del.setString(1, player.toString());
                 del.setString(2, warpName);
                 del.executeUpdate();
             }
             if (favorite) {
-                try (PreparedStatement ins = c.prepareStatement("INSERT INTO sw_server_favorites (player, warp_name) VALUES (?,?)")) {
+                try (PreparedStatement ins = tx.prepareStatement("INSERT INTO sw_server_favorites (player, warp_name) VALUES (?,?)")) {
                     ins.setString(1, player.toString());
                     ins.setString(2, warpName);
                     ins.executeUpdate();
                 }
             }
-        });
+            return null;
+        }));
     }
 
     /** Drops favourites pointing at a deleted warp. */
