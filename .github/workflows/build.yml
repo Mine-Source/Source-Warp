@@ -1,13 +1,13 @@
 name: Build and Release
 
 on:
+  # Releases are created from branch pushes. Do not also trigger on the tag
+  # created by softprops/action-gh-release, otherwise two runs race to publish it.
   push:
     branches: [ main, master ]
-    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
-# Needed so the workflow can create the Release (and its tag) with the default token
 permissions:
   contents: write
 
@@ -25,15 +25,9 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # A pushed tag v1.2.3 gives version 1.2.3; any other push gives 1.0.<run number>
       - name: Compute version
         id: ver
-        run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-          fi
+        run: echo "version=1.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
       - name: Set version
         run: mvn -B -ntp versions:set -DnewVersion="${{ steps.ver.outputs.version }}" -DgenerateBackupPoms=false
@@ -48,7 +42,6 @@ jobs:
           path: target/SourceWarp-*.jar
           if-no-files-found: error
 
-      # Every push (not pull requests) publishes a Release with the JAR attached
       - name: Publish Release
         if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
