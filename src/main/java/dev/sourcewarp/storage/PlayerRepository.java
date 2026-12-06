@@ -35,19 +35,22 @@ public final class PlayerRepository {
         });
     }
 
-    private static void upsertIdentity(java.sql.Connection c, UUID id, String name, String lang, boolean tp) throws java.sql.SQLException {
-        try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_players WHERE uuid = ?")) {
-            del.setString(1, id.toString());
-            del.executeUpdate();
-        }
-        try (PreparedStatement ps = c.prepareStatement("INSERT INTO sw_players (uuid, name, language, tp_enabled, last_seen) VALUES (?,?,?,?,?)")) {
-            ps.setString(1, id.toString());
-            ps.setString(2, name);
-            ps.setString(3, lang);
-            ps.setInt(4, tp ? 1 : 0);
-            ps.setLong(5, System.currentTimeMillis());
-            ps.executeUpdate();
-        }
+    private void upsertIdentity(java.sql.Connection c, UUID id, String name, String lang, boolean tp) throws java.sql.SQLException {
+        db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_players WHERE uuid = ?")) {
+                del.setString(1, id.toString());
+                del.executeUpdate();
+            }
+            try (PreparedStatement ps = tx.prepareStatement("INSERT INTO sw_players (uuid, name, language, tp_enabled, last_seen) VALUES (?,?,?,?,?)")) {
+                ps.setString(1, id.toString());
+                ps.setString(2, name);
+                ps.setString(3, lang);
+                ps.setInt(4, tp ? 1 : 0);
+                ps.setLong(5, System.currentTimeMillis());
+                ps.executeUpdate();
+            }
+            return null;
+        });
     }
 
     public void saveSettings(UUID id, String name, String language, boolean tpEnabled) {
@@ -55,20 +58,21 @@ public final class PlayerRepository {
     }
 
     public void setIgnored(UUID player, UUID target, boolean ignored) {
-        db.write(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_tp_ignore WHERE player = ? AND ignored = ?")) {
+        db.write(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_tp_ignore WHERE player = ? AND ignored = ?")) {
                 del.setString(1, player.toString());
                 del.setString(2, target.toString());
                 del.executeUpdate();
             }
             if (ignored) {
-                try (PreparedStatement ins = c.prepareStatement("INSERT INTO sw_tp_ignore (player, ignored) VALUES (?,?)")) {
+                try (PreparedStatement ins = tx.prepareStatement("INSERT INTO sw_tp_ignore (player, ignored) VALUES (?,?)")) {
                     ins.setString(1, player.toString());
                     ins.setString(2, target.toString());
                     ins.executeUpdate();
                 }
             }
-        });
+            return null;
+        }));
     }
 
     /** Resolves a known player name (case-insensitive) to a UUID for offline lookups such as warp owners. */
