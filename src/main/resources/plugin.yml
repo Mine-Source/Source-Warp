@@ -9,9 +9,9 @@ softdepend: [Vault, PlaceholderAPI, Multiverse-Core, WorldGuard, WorldEdit]
 loadbefore: [Essentials, CMI]
 # Paper downloads these runtime libraries on first startup. SQLite is NOT bundled with Paper.
 libraries:
-  - com.zaxxer:HikariCP:5.1.0
-  - org.xerial:sqlite-jdbc:3.46.1.3
-  - org.mariadb.jdbc:mariadb-java-client:3.5.1
+  - com.zaxxer:HikariCP:7.1.0
+  - org.xerial:sqlite-jdbc:3.54.1.0
+  - org.mariadb.jdbc:mariadb-java-client:3.5.11
 
 commands:
   sourcewarp:
