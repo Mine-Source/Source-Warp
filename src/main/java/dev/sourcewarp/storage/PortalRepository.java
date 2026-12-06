@@ -102,6 +102,7 @@ public final class PortalRepository {
                 ps.setInt(i, p.insecure ? 1 : 0);
                 ps.executeUpdate();
             }
+            return null;
         }));
     }
 
