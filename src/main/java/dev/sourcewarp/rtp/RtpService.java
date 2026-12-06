@@ -13,6 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -39,7 +40,7 @@ public final class RtpService {
 
     private final SourceWarpPlugin plugin;
     private final Set<UUID> searching = new HashSet<>();
-    private final Set<UUID> cancelled = new HashSet<>();
+    private final Map<UUID, BukkitTask> searchTimeouts = new HashMap<>();
     /** player -> {epochDay, uses}; kept across relogs, reset on restart (documented limitation). */
     private final Map<UUID, long[]> daily = new HashMap<>();
 
@@ -51,14 +52,14 @@ public final class RtpService {
 
     public void cancel(Player p) {
         if (searching.contains(p.getUniqueId())) {
-            cancelled.add(p.getUniqueId());
+            finishSearch(p.getUniqueId());
             plugin.notifier().success(p, "rtp.cancelled");
         } else if (!plugin.teleport().cancel(p.getUniqueId(), "teleport.cancelled-manual")) {
             plugin.notifier().error(p, "rtp.nothing-to-cancel");
         }
     }
 
-    public void onQuit(UUID id) { searching.remove(id); cancelled.remove(id); }
+    public void onQuit(UUID id) { finishSearch(id); }
 
     // ---------------------------------------------------------------- limits
 
@@ -128,19 +129,28 @@ public final class RtpService {
         }
         UUID id = p.getUniqueId();
         searching.add(id);
-        cancelled.remove(id);
         plugin.messages().send(p, "rtp.searching", "world", world.getName());
         Settings s = settings(world);
-        long deadline = System.currentTimeMillis() + plugin.config().teleport().integer("rtp.timeout-seconds", 3, 120) * 1000L;
+        int timeoutSeconds = plugin.config().teleport().integer("rtp.timeout-seconds", 3, 120);
+        long deadline = System.currentTimeMillis() + timeoutSeconds * 1000L;
+        searchTimeouts.put(id, Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!searching.contains(id)) return;
+            finishSearch(id);
+            if (p.isOnline()) plugin.notifier().error(p, "rtp.failed");
+        }, timeoutSeconds * 20L));
         int maxAttempts = plugin.config().teleport().integer("rtp.max-attempts", 1, 50);
         attempt(p, world, s, 1, maxAttempts, deadline);
     }
 
-    private void finishSearch(UUID id) { searching.remove(id); cancelled.remove(id); }
+    private void finishSearch(UUID id) {
+        searching.remove(id);
+        BukkitTask timeout = searchTimeouts.remove(id);
+        if (timeout != null) timeout.cancel();
+    }
 
     private void attempt(Player p, World world, Settings s, int n, int max, long deadline) {
         UUID id = p.getUniqueId();
-        if (!p.isOnline() || cancelled.contains(id)) { finishSearch(id); return; }
+        if (!searching.contains(id) || !p.isOnline()) { finishSearch(id); return; }
         if (n > max || System.currentTimeMillis() > deadline) {
             finishSearch(id);
             plugin.notifier().error(p, "rtp.failed");
@@ -150,7 +160,7 @@ public final class RtpService {
         int[] pt = pickPoint(s.centerX, s.centerZ, s.min, s.max, rnd.nextDouble(), rnd.nextDouble());
         int cx = pt[0] >> 4, cz = pt[1] >> 4;
         world.getChunkAtAsync(cx, cz).whenComplete((chunk, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!p.isOnline() || cancelled.contains(id)) { finishSearch(id); return; }
+            if (!searching.contains(id) || !p.isOnline()) { finishSearch(id); return; }
             Location found = err == null && chunk != null ? evaluate(world, s, pt[0], pt[1], p) : null;
             if (found == null) {
                 if (n % 3 == 0) plugin.messages().send(p, "rtp.still-searching", "attempt", String.valueOf(n), "max", String.valueOf(max));
