@@ -5,29 +5,37 @@ import com.zaxxer.hikari.HikariDataSource;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
  * Connection pool plus a dedicated executor so no SQL ever runs on the server thread.
  * SQLite uses a single connection (it serialises writers anyway) in WAL mode; MySQL/MariaDB uses a small pool.
+ * The bounded work queue prevents a slow database from turning player activity into unbounded heap growth.
  */
 public final class Database implements AutoCloseable {
 
     public enum Type { SQLITE, MYSQL }
+
+    /** Upper bound for queued DB operations. Rejections are surfaced through the returned future and logged. */
+    static final int MAX_QUEUED_TASKS = 4096;
 
     public record Settings(Type type, String sqliteFile, String host, int port, String database,
                            String user, String password, int poolSize, boolean useSsl) { }
 
     private final Type type;
     private final HikariDataSource pool;
-    private final ExecutorService executor;
+    private final ThreadPoolExecutor executor;
     private final Logger log;
+    private final AtomicLong rejectedTasks = new AtomicLong();
 
     public Database(Settings s, Logger log) {
         this.type = s.type();
@@ -60,7 +68,9 @@ public final class Database implements AutoCloseable {
             t.setDaemon(true);
             return t;
         };
-        this.executor = Executors.newFixedThreadPool(type == Type.SQLITE ? 1 : Math.max(2, s.poolSize()), tf);
+        int workers = type == Type.SQLITE ? 1 : Math.max(2, s.poolSize());
+        this.executor = new ThreadPoolExecutor(workers, workers, 0L, TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue<>(MAX_QUEUED_TASKS), tf, new ThreadPoolExecutor.AbortPolicy());
     }
 
     public Type type() { return type; }
@@ -85,7 +95,7 @@ public final class Database implements AutoCloseable {
     @FunctionalInterface public interface SqlTask<T> { T run(Connection c) throws SQLException; }
     @FunctionalInterface public interface SqlVoid { void run(Connection c) throws SQLException; }
 
-    /** Runs a query/update on the DB thread. The returned future completes exceptionally on SQL errors. */
+    /** Runs a query/update on the DB thread. The returned future completes exceptionally on SQL errors or overload. */
     public <T> CompletableFuture<T> supply(SqlTask<T> task) {
         CompletableFuture<T> f = new CompletableFuture<>();
         try {
@@ -97,7 +107,12 @@ public final class Database implements AutoCloseable {
                     f.completeExceptionally(t);
                 }
             });
-        } catch (RuntimeException rejected) {
+        } catch (RejectedExecutionException rejected) {
+            long count = rejectedTasks.incrementAndGet();
+            if (count == 1 || count % 100 == 0) {
+                log.warning("Database queue is full; rejected " + count
+                        + " operation(s). Check database latency/availability. Queue capacity: " + MAX_QUEUED_TASKS + ".");
+            }
             f.completeExceptionally(rejected);
         }
         return f;
@@ -107,7 +122,7 @@ public final class Database implements AutoCloseable {
         return supply(c -> { task.run(c); return null; });
     }
 
-    /** Fire-and-forget write; failures are logged. */
+    /** Fire-and-forget write; SQL errors and queue saturation are logged by supply(). */
     public void write(SqlVoid task) { run(task); }
 
     /** Synchronous call for startup/shutdown and tests. */
@@ -119,7 +134,7 @@ public final class Database implements AutoCloseable {
     @Override public void close() {
         executor.shutdown();
         try {
-            if (!executor.awaitTermination(10, java.util.concurrent.TimeUnit.SECONDS)) {
+            if (!executor.awaitTermination(10, TimeUnit.SECONDS)) {
                 log.warning("Database executor did not finish pending tasks in time.");
                 executor.shutdownNow();
             }
