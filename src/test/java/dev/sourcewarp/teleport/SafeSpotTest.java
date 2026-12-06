@@ -33,9 +33,10 @@ class SafeSpotTest {
 
     @Test void findsNearestSafeSpotAndHonorsZeroRadius() {
         Grid g = new Grid();
-        g.set(8, 4, 8, BlockView.Kind.SOLID);
+        g.set(8, 5, 8, BlockView.Kind.DANGEROUS);
+        g.set(7, 4, 8, BlockView.Kind.SOLID);
         assertNull(SafeSpot.find(g, 8, 5, 8, 0));
-        assertEquals(new SafeSpot.Spot(8, 5, 8), SafeSpot.find(g, 8, 5, 8, 1));
+        assertEquals(new SafeSpot.Spot(7, 5, 8), SafeSpot.find(g, 8, 5, 8, 1));
     }
 
     @Test void findsHighestSafeYWithinWorldBounds() {
