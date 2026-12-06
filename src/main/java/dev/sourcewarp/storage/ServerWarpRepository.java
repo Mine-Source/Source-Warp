@@ -75,6 +75,7 @@ public final class ServerWarpRepository {
                 ps.setInt(i, w.insecure ? 1 : 0);
                 ps.executeUpdate();
             }
+            return null;
         }));
     }
 
