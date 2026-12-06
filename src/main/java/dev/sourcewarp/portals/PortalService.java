@@ -524,7 +524,7 @@ public final class PortalService {
         List<String> out = new ArrayList<>();
         for (String a : plugin.config().teleport().strings("portals.sound-presets")) {
             var s = Sounds.find(a);
-            if (s != null) out.add(s.getKey().getKey());
+            if (s != null) out.add(Registry.SOUNDS.getKey(s).getKey());
         }
         return out;
     }
@@ -533,7 +533,7 @@ public final class PortalService {
     public String normalizeSound(String raw) {
         if (raw == null || raw.isBlank() || raw.equalsIgnoreCase("none")) return "";
         var s = Sounds.find(raw);
-        if (s != null) return s.getKey().getKey();
+        if (s != null) return Registry.SOUNDS.getKey(s).getKey();
         String t = raw.trim().toLowerCase(Locale.ROOT);
         return t.matches("[a-z0-9_.\\-]+:[a-z0-9_./\\-]+") ? t : null;
     }
