@@ -168,9 +168,9 @@ portals:
     blocks-per-tick: 1024
     # Remove the portal's water/lava/etc. when the portal is deleted. Note: this removes ALL blocks of that kind inside
     # the region, including ones that were there before the portal. false = leave the blocks in place.
-    clear-on-delete: true
+    clear-on-delete: false
     # Same when the region is redefined (the old area is emptied first)
-    clear-on-region-change: true
+    clear-on-region-change: false
 
   # Particles a portal may use (only particles that need no extra data work). Extend it if you like.
   allowed-particles: [PORTAL, REVERSE_PORTAL, END_ROD, ENCHANT, FLAME, SOUL_FIRE_FLAME, SMOKE, CLOUD, HAPPY_VILLAGER, HEART,

@@ -217,7 +217,7 @@ Vienen 11 categorías de ejemplo en `categories.yml` (editable). Las puedes aña
 
 Un **portal** es una **zona rectangular** del mundo (como una caja invisible). Cuando un jugador entra en ella, pasa algo: lo teletransporta, ejecuta comandos, suena un efecto... Sirve para entradas a minijuegos, ciudades, puertas, etc.
 
-> Necesitas el permiso `sourcewarp.portal.admin` (los operadores no lo tienen automáticamente, dáselo con tu plugin de permisos).
+> Necesitas `sourcewarp.portal.admin`. Los operadores lo reciben mediante `sourcewarp.admin`; para otros rangos, asigna el permiso explícitamente.
 
 ### 6.1 Crear un portal
 1. Escribe `/portal wand`: recibes una **varita** (por defecto una vara de blaze).
@@ -265,7 +265,7 @@ Detalles importantes:
 - Solo se reemplaza el **aire** (y el relleno anterior): tus construcciones no se tocan.
 - Para el panel del Nether, haz la zona **plana** (1 bloque de grosor), si no, no se ve bien.
 - El relleno tiene un tamaño máximo (8192 bloques por defecto) para no bloquear el servidor, y se coloca poco a poco.
-- Al borrar el portal se vacía su contenido. **Ojo:** eso elimina *todo* el agua/lava de esa zona, incluida la que ya había antes. Si no quieres, pon `portals.fill.clear-on-delete: false` en `teleport.yml`.
+- Por seguridad, el contenido **no se borra automáticamente** al eliminar o cambiar la región (`clear-on-delete: false` y `clear-on-region-change: false` por defecto). Si activas esas opciones, se elimina todo bloque del material elegido dentro de la región, incluso si ya existía antes del portal. Usa `/portal delete <nombre> keep` para conservar el relleno.
 
 ### 6.4 Partículas y sonidos
 - **Partícula:** elige de una lista permitida (`portals.allowed-particles` en `teleport.yml`, puedes ampliarla).
@@ -471,9 +471,9 @@ Ejemplo: `Tus warps: %sourcewarp_player_warps%/%sourcewarp_player_warps_limit%`.
 
 ## 11. Base de datos
 
-SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos.
+SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos. El driver SQLite se descarga mediante la sección `libraries` de `plugin.yml`; si el servidor no tiene acceso a Internet durante el primer arranque, permite la descarga o instala previamente la dependencia.
 
-- **Por defecto: SQLite.** Es un archivo (`plugins/SourceWarp/sourcewarp.db`). **No necesitas hacer nada.** Ideal para un servidor.
+- **Por defecto: SQLite.** Es un archivo en `plugins/SourceWarp/database/sourcewarp.db`. **No necesitas instalar un motor externo.** Paper descarga el driver JDBC automáticamente al iniciar SourceWarp.
 - **Opcional: MySQL / MariaDB.** Útil si varios servidores comparten datos. En `config.yml`:
   ```yaml
   database:
@@ -487,7 +487,7 @@ SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos.
   ```
   Reinicia el servidor tras cambiarlo.
 - **Actualizaciones:** cuando instalas una versión nueva, la base de datos se **actualiza sola** al arrancar, sin perder datos.
-- **Copias de seguridad:** copia `sourcewarp.db` con el servidor apagado (o usa las copias de tu hosting).
+- **Copias de seguridad:** copia la carpeta `plugins/SourceWarp/database/` con el servidor apagado (o usa las copias de tu hosting).
 
 Para ver el estado: `/swadmin db`.
 
@@ -500,7 +500,7 @@ Lo que SourceWarp hace para protegerte:
 - **Los nombres y descripciones de los jugadores nunca se interpretan como formato**, así que no pueden meter colores raros, enlaces clicables ni comandos.
 - **Comprobación de lugar seguro** antes de teletransportar (se puede saltar solo en los sitios que tú marques como `insecure`).
 - **Antispam** de comandos y **una sola petición** de teletransporte a la vez por jugador.
-- **Los permisos delicados no se dan solos**, ni siquiera a los operadores (portales, comandos de portal, bypass).
+- La administración de portales forma parte de `sourcewarp.admin`. Los permisos para ejecutar comandos de portal como consola/OP y los bypass delicados siguen siendo independientes y no se conceden a jugadores normales.
 - **Comandos de portal, por capas:**
   1. Jugador y mensaje no pueden dar más poder del que ya tiene el jugador.
   2. Consola y op necesitan **su propio permiso**, estar **activados en la config**, y que el comando **no esté bloqueado**.

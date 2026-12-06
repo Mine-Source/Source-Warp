@@ -17,8 +17,9 @@ import java.util.function.IntConsumer;
 
 /**
  * Fills (and empties) a portal region with water, lava, portal panes, etc. Work is spread over ticks so a big
- * region never freezes the server. Only blocks that are air or the same fill material are replaced, and clearing
- * only removes the very material the portal placed, so builds around and inside the region survive.
+ * region never freezes the server. Only blocks that are air or another SourceWarp fill material are replaced.
+ * Clearing removes every block of the selected material inside the region; it cannot distinguish pre-existing blocks
+ * from blocks placed by this portal. Cleanup is therefore opt-in in the shipped configuration.
  */
 final class PortalFill {
     private final SourceWarpPlugin plugin;
