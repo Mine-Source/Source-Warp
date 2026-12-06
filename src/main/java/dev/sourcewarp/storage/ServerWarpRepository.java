@@ -114,16 +114,13 @@ public final class ServerWarpRepository {
 
     public void incrementUses(String warp, UUID player) {
         db.write(c -> {
-            try (PreparedStatement up = c.prepareStatement("UPDATE sw_warp_uses SET uses = uses + 1 WHERE warp = ? AND player = ?")) {
-                up.setString(1, warp);
-                up.setString(2, player.toString());
-                if (up.executeUpdate() == 0) {
-                    try (PreparedStatement ins = c.prepareStatement("INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1)")) {
-                        ins.setString(1, warp);
-                        ins.setString(2, player.toString());
-                        ins.executeUpdate();
-                    }
-                }
+            String upsert = db.isSqlite()
+                    ? "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) ON CONFLICT(warp, player) DO UPDATE SET uses = uses + 1"
+                    : "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) ON DUPLICATE KEY UPDATE uses = uses + 1";
+            try (PreparedStatement ps = c.prepareStatement(upsert)) {
+                ps.setString(1, warp);
+                ps.setString(2, player.toString());
+                ps.executeUpdate();
             }
         });
     }
