@@ -32,8 +32,8 @@ class PluginDescriptorTest {
             Object raw = root.get("libraries");
             assertInstanceOf(java.util.List.class, raw);
             var libraries = (java.util.List<?>) raw;
-            assertTrue(libraries.contains("org.xerial:sqlite-jdbc:3.46.1.3"));
-            assertTrue(libraries.contains("com.zaxxer:HikariCP:5.1.0"));
+            assertTrue(libraries.contains("org.xerial:sqlite-jdbc:3.54.1.0"));
+            assertTrue(libraries.contains("com.zaxxer:HikariCP:7.1.0"));
         } catch (Exception e) {
             fail("Could not validate plugin.yml runtime libraries", e);
         }
