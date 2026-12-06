@@ -49,12 +49,12 @@ public final class ServerWarpRepository {
     /** Insert or replace (editing a warp rewrites the row; visits are preserved by the caller). */
     public CompletableFuture<Void> save(ServerWarp w0) {
         ServerWarp w = w0.copy();
-        return db.run(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
+        return db.run(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
                 del.setString(1, w.name);
                 del.executeUpdate();
             }
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO sw_server_warps (name, display_name, description, icon, category, "
+            try (PreparedStatement ps = tx.prepareStatement("INSERT INTO sw_server_warps (name, display_name, description, icon, category, "
                     + "world, x, y, z, yaw, pitch, cost, permission, visibility, featured, cooldown, max_uses, visits, created_at, insecure) "
                     + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                 int i = 1;
@@ -75,7 +75,7 @@ public final class ServerWarpRepository {
                 ps.setInt(i, w.insecure ? 1 : 0);
                 ps.executeUpdate();
             }
-        });
+        }));
     }
 
     public CompletableFuture<Void> delete(String name) {
