@@ -471,9 +471,9 @@ Ejemplo: `Tus warps: %sourcewarp_player_warps%/%sourcewarp_player_warps_limit%`.
 
 ## 11. Base de datos
 
-SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos.
+SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos. El driver SQLite se descarga mediante la sección `libraries` de `plugin.yml`; si el servidor no tiene acceso a Internet durante el primer arranque, permite la descarga o instala previamente la dependencia.
 
-- **Por defecto: SQLite.** Es un archivo (`plugins/SourceWarp/sourcewarp.db`). **No necesitas hacer nada.** Ideal para un servidor.
+- **Por defecto: SQLite.** Es un archivo en `plugins/SourceWarp/database/sourcewarp.db`. **No necesitas instalar un motor externo.** Paper descarga el driver JDBC automáticamente al iniciar SourceWarp.
 - **Opcional: MySQL / MariaDB.** Útil si varios servidores comparten datos. En `config.yml`:
   ```yaml
   database:
@@ -487,7 +487,7 @@ SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos.
   ```
   Reinicia el servidor tras cambiarlo.
 - **Actualizaciones:** cuando instalas una versión nueva, la base de datos se **actualiza sola** al arrancar, sin perder datos.
-- **Copias de seguridad:** copia `sourcewarp.db` con el servidor apagado (o usa las copias de tu hosting).
+- **Copias de seguridad:** copia la carpeta `plugins/SourceWarp/database/` con el servidor apagado (o usa las copias de tu hosting).
 
 Para ver el estado: `/swadmin db`.
 
