@@ -122,6 +122,26 @@ public final class Database implements AutoCloseable {
         return supply(c -> { task.run(c); return null; });
     }
 
+    /** Executes a multi-statement change atomically and restores the connection's original auto-commit mode. */
+    public <T> T inTransaction(Connection connection, SqlTask<T> task) throws SQLException {
+        boolean autoCommit = connection.getAutoCommit();
+        connection.setAutoCommit(false);
+        try {
+            T result = task.run(connection);
+            connection.commit();
+            return result;
+        } catch (SQLException | RuntimeException failure) {
+            try {
+                connection.rollback();
+            } catch (SQLException rollbackFailure) {
+                failure.addSuppressed(rollbackFailure);
+            }
+            throw failure;
+        } finally {
+            connection.setAutoCommit(autoCommit);
+        }
+    }
+
     /** Fire-and-forget write; SQL errors and queue saturation are logged by supply(). */
     public void write(SqlVoid task) { run(task); }
 
