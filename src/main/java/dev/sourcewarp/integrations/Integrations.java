@@ -142,7 +142,7 @@ public final class Integrations {
         if (mode == null || mode.equalsIgnoreCase("off")) return found;
         boolean takeover = mode.equalsIgnoreCase("takeover");
         var known = Bukkit.getCommandMap().getKnownCommands();
-        for (var e : plugin.getDescription().getCommands().entrySet()) {
+        for (var e : plugin.getPluginMeta().getCommands().entrySet()) {
             PluginCommand mine = plugin.getCommand(e.getKey());
             if (mine == null) continue;
             List<String> labels = new ArrayList<>();
