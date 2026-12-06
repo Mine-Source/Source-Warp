@@ -61,12 +61,12 @@ public final class PortalRepository {
 
     public CompletableFuture<Void> save(Portal src) {
         Portal p = src.copy();
-        return db.run(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_portals WHERE name = ?")) {
+        return db.run(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_portals WHERE name = ?")) {
                 del.setString(1, p.name);
                 del.executeUpdate();
             }
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO sw_portals (name, world, min_x, min_y, min_z, max_x, max_y, max_z, dest_type, "
+            try (PreparedStatement ps = tx.prepareStatement("INSERT INTO sw_portals (name, world, min_x, min_y, min_z, max_x, max_y, max_z, dest_type, "
                     + "dest_ref, dest_world, dest_x, dest_y, dest_z, dest_yaw, dest_pitch, enabled, cooldown, permission, cost, particles, fill_type, fill_material, particle, particle_mode, "
                     + "particle_count, sound_enter, sound_arrive, sound_volume, sound_pitch, commands, insecure) "
                     + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
@@ -102,7 +102,8 @@ public final class PortalRepository {
                 ps.setInt(i, p.insecure ? 1 : 0);
                 ps.executeUpdate();
             }
-        });
+            return null;
+        }));
     }
 
     public CompletableFuture<Void> delete(String name) {

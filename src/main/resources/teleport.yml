@@ -35,6 +35,10 @@ warmup:
   # Chat message each second (can be noisy)
   chat-progress: false
 
+# Bound asynchronous destination chunk loading. A stalled load fails cleanly instead of leaving a teleport pending forever.
+teleport:
+  chunk-load-timeout-seconds: 30
+
 # Prevent exploits / spam
 protection:
   # Minimum milliseconds between two teleport commands from one player

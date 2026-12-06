@@ -49,12 +49,12 @@ public final class ServerWarpRepository {
     /** Insert or replace (editing a warp rewrites the row; visits are preserved by the caller). */
     public CompletableFuture<Void> save(ServerWarp w0) {
         ServerWarp w = w0.copy();
-        return db.run(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
+        return db.run(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
                 del.setString(1, w.name);
                 del.executeUpdate();
             }
-            try (PreparedStatement ps = c.prepareStatement("INSERT INTO sw_server_warps (name, display_name, description, icon, category, "
+            try (PreparedStatement ps = tx.prepareStatement("INSERT INTO sw_server_warps (name, display_name, description, icon, category, "
                     + "world, x, y, z, yaw, pitch, cost, permission, visibility, featured, cooldown, max_uses, visits, created_at, insecure) "
                     + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                 int i = 1;
@@ -75,20 +75,22 @@ public final class ServerWarpRepository {
                 ps.setInt(i, w.insecure ? 1 : 0);
                 ps.executeUpdate();
             }
-        });
+            return null;
+        }));
     }
 
     public CompletableFuture<Void> delete(String name) {
-        return db.run(c -> {
-            try (PreparedStatement ps = c.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
+        return db.run(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement ps = tx.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
                 ps.setString(1, name);
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = c.prepareStatement("DELETE FROM sw_warp_uses WHERE warp = ?")) {
+            try (PreparedStatement ps = tx.prepareStatement("DELETE FROM sw_warp_uses WHERE warp = ?")) {
                 ps.setString(1, name);
                 ps.executeUpdate();
             }
-        });
+            return null;
+        }));
     }
 
     public void addVisit(String name) {
@@ -112,16 +114,13 @@ public final class ServerWarpRepository {
 
     public void incrementUses(String warp, UUID player) {
         db.write(c -> {
-            try (PreparedStatement up = c.prepareStatement("UPDATE sw_warp_uses SET uses = uses + 1 WHERE warp = ? AND player = ?")) {
-                up.setString(1, warp);
-                up.setString(2, player.toString());
-                if (up.executeUpdate() == 0) {
-                    try (PreparedStatement ins = c.prepareStatement("INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1)")) {
-                        ins.setString(1, warp);
-                        ins.setString(2, player.toString());
-                        ins.executeUpdate();
-                    }
-                }
+            String upsert = db.isSqlite()
+                    ? "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) ON CONFLICT(warp, player) DO UPDATE SET uses = uses + 1"
+                    : "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) ON DUPLICATE KEY UPDATE uses = uses + 1";
+            try (PreparedStatement ps = c.prepareStatement(upsert)) {
+                ps.setString(1, warp);
+                ps.setString(2, player.toString());
+                ps.executeUpdate();
             }
         });
     }
@@ -139,20 +138,21 @@ public final class ServerWarpRepository {
     }
 
     public void setFavorite(UUID player, String warpName, boolean favorite) {
-        db.write(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_server_favorites WHERE player = ? AND warp_name = ?")) {
+        db.write(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_server_favorites WHERE player = ? AND warp_name = ?")) {
                 del.setString(1, player.toString());
                 del.setString(2, warpName);
                 del.executeUpdate();
             }
             if (favorite) {
-                try (PreparedStatement ins = c.prepareStatement("INSERT INTO sw_server_favorites (player, warp_name) VALUES (?,?)")) {
+                try (PreparedStatement ins = tx.prepareStatement("INSERT INTO sw_server_favorites (player, warp_name) VALUES (?,?)")) {
                     ins.setString(1, player.toString());
                     ins.setString(2, warpName);
                     ins.executeUpdate();
                 }
             }
-        });
+            return null;
+        }));
     }
 
     /** Drops favourites pointing at a deleted warp. */

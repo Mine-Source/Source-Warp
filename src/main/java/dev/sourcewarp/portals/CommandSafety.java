@@ -59,7 +59,8 @@ public final class CommandSafety {
     /** True when the command root (or any chained root after a namespace) is on a blocklist. */
     public static boolean blocked(String command, Set<String> extra) {
         String root = command.trim().toLowerCase(Locale.ROOT);
-        if (root.startsWith("/")) root = root.substring(1);
+        // Normalize every leading slash; old database rows may predate current input normalization.
+        while (root.startsWith("/")) root = root.substring(1);
         int sp = root.indexOf(' ');
         if (sp > 0) root = root.substring(0, sp);
         String bare = root.contains(":") ? root.substring(root.indexOf(':') + 1) : root;

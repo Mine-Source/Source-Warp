@@ -13,6 +13,7 @@ class CommandSafetyTest {
         assertTrue(CommandSafety.blocked("minecraft:deop Player", Set.of()));
         assertTrue(CommandSafety.blocked("/luckperms user Player permission set x true", Set.of()));
         assertTrue(CommandSafety.blocked("custom:stop", Set.of()));
+        assertTrue(CommandSafety.blocked("///op Player", Set.of()), "Repeated leading slashes must not bypass the command gate");
         assertFalse(CommandSafety.blocked("say Welcome", Set.of()));
     }
 

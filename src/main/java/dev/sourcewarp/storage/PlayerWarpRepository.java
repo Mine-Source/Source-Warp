@@ -112,15 +112,16 @@ public final class PlayerWarpRepository {
     }
 
     public CompletableFuture<Void> delete(long id) {
-        return db.run(c -> {
+        return db.run(c -> db.inTransaction(c, tx -> {
             for (String sql : new String[]{"DELETE FROM sw_ratings WHERE warp_id = ?", "DELETE FROM sw_favorites WHERE warp_id = ?", "DELETE FROM sw_visit_daily WHERE warp_id = ?",
                     "DELETE FROM sw_player_warps WHERE id = ?"}) {
-                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                try (PreparedStatement ps = tx.prepareStatement(sql)) {
                     ps.setLong(1, id);
                     ps.executeUpdate();
                 }
             }
-        });
+            return null;
+        }));
     }
 
     /** UTC day number used by the per-day visit counters. */
@@ -128,20 +129,21 @@ public final class PlayerWarpRepository {
 
     public void addVisit(long id) {
         int day = dayOf(System.currentTimeMillis());
-        db.write(c -> {
-            try (PreparedStatement ps = c.prepareStatement("UPDATE sw_player_warps SET visits = visits + 1 WHERE id = ?")) {
+        db.write(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement ps = tx.prepareStatement("UPDATE sw_player_warps SET visits = visits + 1 WHERE id = ?")) {
                 ps.setLong(1, id);
                 ps.executeUpdate();
             }
             String upsert = db.isSqlite()
                     ? "INSERT INTO sw_visit_daily (warp_id, day, visits) VALUES (?,?,1) ON CONFLICT(warp_id, day) DO UPDATE SET visits = visits + 1"
                     : "INSERT INTO sw_visit_daily (warp_id, day, visits) VALUES (?,?,1) ON DUPLICATE KEY UPDATE visits = visits + 1";
-            try (PreparedStatement ps = c.prepareStatement(upsert)) {
+            try (PreparedStatement ps = tx.prepareStatement(upsert)) {
                 ps.setLong(1, id);
                 ps.setInt(2, day);
                 ps.executeUpdate();
             }
-        });
+            return null;
+        }));
     }
 
     /** Visits per warp id since {@code sinceDay} (inclusive). Warps without visits are absent from the map. */
@@ -247,25 +249,26 @@ public final class PlayerWarpRepository {
     }
 
     public void setFavorite(UUID player, long warpId, boolean favorite) {
-        db.write(c -> {
-            try (PreparedStatement del = c.prepareStatement("DELETE FROM sw_favorites WHERE player = ? AND warp_id = ?")) {
+        db.write(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement del = tx.prepareStatement("DELETE FROM sw_favorites WHERE player = ? AND warp_id = ?")) {
                 del.setString(1, player.toString());
                 del.setLong(2, warpId);
                 del.executeUpdate();
             }
             if (favorite) {
-                try (PreparedStatement ins = c.prepareStatement("INSERT INTO sw_favorites (player, warp_id, created_at) VALUES (?,?,?)")) {
+                try (PreparedStatement ins = tx.prepareStatement("INSERT INTO sw_favorites (player, warp_id, created_at) VALUES (?,?,?)")) {
                     ins.setString(1, player.toString());
                     ins.setLong(2, warpId);
                     ins.setLong(3, System.currentTimeMillis());
                     ins.executeUpdate();
                 }
             }
-            try (PreparedStatement up = c.prepareStatement("UPDATE sw_player_warps SET favorites = (SELECT COUNT(*) FROM sw_favorites WHERE warp_id = ?) WHERE id = ?")) {
+            try (PreparedStatement up = tx.prepareStatement("UPDATE sw_player_warps SET favorites = (SELECT COUNT(*) FROM sw_favorites WHERE warp_id = ?) WHERE id = ?")) {
                 up.setLong(1, warpId);
                 up.setLong(2, warpId);
                 up.executeUpdate();
             }
-        });
+            return null;
+        }));
     }
 }

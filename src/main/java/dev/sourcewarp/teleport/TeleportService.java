@@ -53,10 +53,12 @@ public final class TeleportService implements Listener {
         final Location start;
         final String startWorld;
         BukkitTask task;
+        BukkitTask chunkTimeout;
         BossBar bar;
         int secondsLeft;
         int totalSeconds;
         boolean finishing;
+        boolean teleportStarted;
 
         Pending(TeleportRequest req) {
             this.req = req;
@@ -244,8 +246,13 @@ public final class TeleportService implements Listener {
         notifier.sounds().play(p, "warmup-tick");
     }
 
+    private void cancelChunkTimeout(Pending pd) {
+        if (pd.chunkTimeout != null) { pd.chunkTimeout.cancel(); pd.chunkTimeout = null; }
+    }
+
     private void stopTask(Pending pd) {
         if (pd.task != null) { pd.task.cancel(); pd.task = null; }
+        cancelChunkTimeout(pd);
         if (pd.bar != null) { pd.req.player.hideBossBar(pd.bar); pd.bar = null; }
     }
 
@@ -282,9 +289,16 @@ public final class TeleportService implements Listener {
         Location dest = resolveDestination(r);
         if (dest == null) { abort(pd, "teleport.world-missing"); return; }
         pd.finishing = true;
+        // A stalled chunk future must not leave a player permanently marked as teleporting.
+        int timeoutSeconds = config.teleport().integer("teleport.chunk-load-timeout-seconds", 3, 120);
+        pd.chunkTimeout = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (pending.get(id) == pd) abort(pd, "teleport.failed");
+        }, timeoutSeconds * 20L);
         // Chunk loads asynchronously on Paper; the continuation runs on the main thread.
         dest.getWorld().getChunkAtAsync(dest).whenComplete((chunk, err) ->
                 Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (pending.get(id) != pd) return;
+                    cancelChunkTimeout(pd);
                     if (err != null || chunk == null) { abort(pd, "teleport.failed"); return; }
                     complete(pd);
                 }));
@@ -325,6 +339,7 @@ public final class TeleportService implements Listener {
         final Location target = dest;
         final Location from = p.getLocation().clone();
         try {
+            pd.teleportStarted = true;
             p.teleportAsync(target).whenComplete((success, err) -> Bukkit.getScheduler().runTask(plugin, () -> {
                 pending.remove(id);
                 if (err != null || success == null || !success) {
@@ -442,9 +457,10 @@ public final class TeleportService implements Listener {
         UUID id = e.getPlayer().getUniqueId();
         Pending pd = pending.get(id);
         if (pd != null) {
-            // A teleport that is mid-charge settles itself through its own callbacks; just drop the warmup parts.
+            // Before teleportAsync starts there is no charge to settle, so release the pending slot on quit.
+            // Once teleportAsync has started, its callback owns commit/rollback of any economy charge.
             stopTask(pd);
-            if (!pd.finishing) { pending.remove(id); runSafely(pd.req.onFailure); }
+            if (!pd.teleportStarted) { pending.remove(id); runSafely(pd.req.onFailure); }
         }
         lastCommand.remove(id);
     }
