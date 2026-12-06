@@ -373,6 +373,7 @@ actions:
   warp: { warmup: 3, cooldown: 0 }   # warmup = segundos de cuenta atrás, cooldown = segundos entre usos
   rtp:  { warmup: 5, cooldown: 300 }
 ```
+La carga asíncrona del chunk de destino tiene un límite independiente: `teleport.chunk-load-timeout-seconds: 30`. Si el servidor no logra cargarlo a tiempo, el viaje falla y libera el estado pendiente.
 
 **Seguridad del destino** (`teleport.yml` → `safety`): `enabled` (activa o no la comprobación), `search-radius` (cuánto busca un sitio seguro), `dangerous-blocks` (bloques peligrosos), `blocked-worlds` (mundos a los que no se puede viajar).
 
