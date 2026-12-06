@@ -112,15 +112,16 @@ public final class PlayerWarpRepository {
     }
 
     public CompletableFuture<Void> delete(long id) {
-        return db.run(c -> {
+        return db.run(c -> db.inTransaction(c, tx -> {
             for (String sql : new String[]{"DELETE FROM sw_ratings WHERE warp_id = ?", "DELETE FROM sw_favorites WHERE warp_id = ?", "DELETE FROM sw_visit_daily WHERE warp_id = ?",
                     "DELETE FROM sw_player_warps WHERE id = ?"}) {
-                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                try (PreparedStatement ps = tx.prepareStatement(sql)) {
                     ps.setLong(1, id);
                     ps.executeUpdate();
                 }
             }
-        });
+            return null;
+        }));
     }
 
     /** UTC day number used by the per-day visit counters. */
