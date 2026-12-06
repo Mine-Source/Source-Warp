@@ -79,16 +79,17 @@ public final class ServerWarpRepository {
     }
 
     public CompletableFuture<Void> delete(String name) {
-        return db.run(c -> {
-            try (PreparedStatement ps = c.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
+        return db.run(c -> db.inTransaction(c, tx -> {
+            try (PreparedStatement ps = tx.prepareStatement("DELETE FROM sw_server_warps WHERE name = ?")) {
                 ps.setString(1, name);
                 ps.executeUpdate();
             }
-            try (PreparedStatement ps = c.prepareStatement("DELETE FROM sw_warp_uses WHERE warp = ?")) {
+            try (PreparedStatement ps = tx.prepareStatement("DELETE FROM sw_warp_uses WHERE warp = ?")) {
                 ps.setString(1, name);
                 ps.executeUpdate();
             }
-        });
+            return null;
+        }));
     }
 
     public void addVisit(String name) {
