@@ -72,9 +72,8 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Storage. HikariCP and the MariaDB driver are downloaded by the server
-             through the "libraries" section of plugin.yml; the SQLite driver is
-             bundled with Paper. All are provided scope so the jar stays small. -->
+        <!-- Storage libraries are resolved by Paper from plugin.yml at runtime.
+             Keep them provided here so the plugin jar stays small. -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
