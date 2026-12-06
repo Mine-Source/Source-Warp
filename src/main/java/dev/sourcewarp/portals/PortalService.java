@@ -227,6 +227,26 @@ public final class PortalService {
         return true;
     }
 
+    /** Strict parsers for admin input: typos must not silently disable a portal or reset a cooldown. */
+    private static Boolean strictBoolean(String value) {
+        if ("true".equalsIgnoreCase(value)) return Boolean.TRUE;
+        if ("false".equalsIgnoreCase(value)) return Boolean.FALSE;
+        return null;
+    }
+
+    private static Integer boundedInteger(String value, int min, int max) {
+        try {
+            int parsed = Integer.parseInt(value);
+            return parsed >= min && parsed <= max ? parsed : null;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    private void invalidPortalValue(Player p, String property) {
+        plugin.notifier().error(p, "warp.invalid-value", "property", property);
+    }
+
     /** Changes one property on a copy and saves it. Returns false if the value is invalid. */
     public boolean edit(Player p, String name, String property, String value) { return edit(p, name, property, value, null); }
 
@@ -240,11 +260,30 @@ public final class PortalService {
         Runnable after = null;
         String okKey = "portal.edited";
         switch (property.toLowerCase(Locale.ROOT)) {
-            case "enabled" -> c.enabled = Boolean.parseBoolean(v);
+            case "enabled" -> {
+                Boolean parsed = strictBoolean(v);
+                if (parsed == null) { invalidPortalValue(p, property); return false; }
+                c.enabled = parsed;
+            }
             case "toggle" -> c.enabled = !c.enabled;
-            case "particles" -> c.particles = Boolean.parseBoolean(v);
-            case "insecure" -> c.insecure = v.equalsIgnoreCase("toggle") ? !c.insecure : Boolean.parseBoolean(v);
-            case "cooldown" -> c.cooldownSeconds = Math.max(0, Math.min(3600, Text.parseInt(v, 0)));
+            case "particles" -> {
+                Boolean parsed = strictBoolean(v);
+                if (parsed == null) { invalidPortalValue(p, property); return false; }
+                c.particles = parsed;
+            }
+            case "insecure" -> {
+                if (v.equalsIgnoreCase("toggle")) c.insecure = !c.insecure;
+                else {
+                    Boolean parsed = strictBoolean(v);
+                    if (parsed == null) { invalidPortalValue(p, property); return false; }
+                    c.insecure = parsed;
+                }
+            }
+            case "cooldown" -> {
+                Integer parsed = boundedInteger(v, 0, 3600);
+                if (parsed == null) { invalidPortalValue(p, property); return false; }
+                c.cooldownSeconds = parsed;
+            }
             case "cost" -> {
                 double d = Text.parseDouble(v, -1);
                 if (d < 0 || !Double.isFinite(d) || d > 1e12) { plugin.notifier().error(p, "warp.invalid-value", "property", property); return false; }
