@@ -25,6 +25,20 @@ class PluginDescriptorTest {
         }
     }
 
+    @Test void bundledConfigExposesOnlySQLiteStorage() {
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("config.yml")) {
+            assertNotNull(in, "config.yml must be packaged");
+            Map<String, Object> root = new Yaml(new SafeConstructor(new LoaderOptions())).load(in);
+            Map<String, Object> database = (Map<String, Object>) root.get("database");
+            assertNotNull(database);
+            assertEquals("sourcewarp.db", database.get("sqlite-file"));
+            assertFalse(database.containsKey("mysql"), "MySQL settings must not be exposed");
+            assertFalse(database.containsKey("type"), "Storage engine is fixed to SQLite");
+        } catch (Exception e) {
+            fail("Could not validate SQLite-only config", e);
+        }
+    }
+
     @Test void pluginDescriptorDeclaresPaperRuntimeDatabaseLibraries() {
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("plugin.yml")) {
             assertNotNull(in, "plugin.yml must be packaged");
