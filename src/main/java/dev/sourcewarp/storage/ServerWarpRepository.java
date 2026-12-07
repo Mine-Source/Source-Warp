@@ -114,9 +114,8 @@ public final class ServerWarpRepository {
 
     public void incrementUses(String warp, UUID player) {
         db.write(c -> {
-            String upsert = db.isSqlite()
-                    ? "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) ON CONFLICT(warp, player) DO UPDATE SET uses = uses + 1"
-                    : "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) ON DUPLICATE KEY UPDATE uses = uses + 1";
+            String upsert = "INSERT INTO sw_warp_uses (warp, player, uses) VALUES (?,?,1) "
+                    + "ON CONFLICT(warp, player) DO UPDATE SET uses = uses + 1";
             try (PreparedStatement ps = c.prepareStatement(upsert)) {
                 ps.setString(1, warp);
                 ps.setString(2, player.toString());
