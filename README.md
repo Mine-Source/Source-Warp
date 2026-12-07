@@ -472,23 +472,13 @@ Ejemplo: `Tus warps: %sourcewarp_player_warps%/%sourcewarp_player_warps_limit%`.
 
 ## 11. Base de datos
 
-SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos. El driver SQLite se descarga mediante la sección `libraries` de `plugin.yml`; si el servidor no tiene acceso a Internet durante el primer arranque, permite la descarga o instala previamente la dependencia.
+SourceWarp guarda warps, casas, portales, valoraciones, visitas y favoritos exclusivamente en **SQLite**. El driver JDBC se descarga mediante la sección `libraries` de `plugin.yml`; si el servidor no tiene acceso a Internet durante el primer arranque, permite la descarga o instala previamente la dependencia.
 
-- **Por defecto: SQLite.** Es un archivo en `plugins/SourceWarp/database/sourcewarp.db`. **No necesitas instalar un motor externo.** Paper descarga el driver JDBC automáticamente al iniciar SourceWarp.
-- **Opcional: MySQL / MariaDB.** Útil si varios servidores comparten datos. En `config.yml`:
-  ```yaml
-  database:
-    type: mysql
-    mysql:
-      host: localhost
-      port: 3306
-      database: sourcewarp
-      user: usuario
-      password: "contraseña"
-  ```
-  Reinicia el servidor tras cambiarlo.
-- **Actualizaciones:** cuando instalas una versión nueva, la base de datos se **actualiza sola** al arrancar, sin perder datos.
-- **Copias de seguridad:** copia la carpeta `plugins/SourceWarp/database/` con el servidor apagado (o usa las copias de tu hosting).
+- **SQLite local:** el archivo está en `plugins/SourceWarp/database/sourcewarp.db`. **No necesitas instalar ni administrar un motor externo.** Paper descarga el driver JDBC automáticamente al iniciar SourceWarp.
+- **Un solo servidor de base de datos:** esta versión no incluye conexión a MySQL ni MariaDB. La persistencia local SQLite es la única opción soportada.
+- **Si actualizas desde una configuración antigua:** elimina las claves `database.type` y `database.mysql` de `config.yml`. Si detecta que antes estaba configurado MySQL/MariaDB, SourceWarp avisará en consola y arrancará con SQLite. **No migra datos automáticamente**: la base de datos externa no se modifica ni se borra; si necesitas conservar esos datos, habrá que exportarlos/importarlos por separado.
+- **Actualizaciones:** las migraciones de esquema se aplican automáticamente al iniciar y conservan los datos que ya estén en el archivo SQLite.
+- **Copias de seguridad:** apaga el servidor y copia la carpeta `plugins/SourceWarp/database/` (o utiliza las copias de tu hosting).
 
 Para ver el estado: `/swadmin db`.
 
