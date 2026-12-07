@@ -137,7 +137,14 @@ public final class SourceWarpPlugin extends JavaPlugin {
         }
         File dir = new File(getDataFolder(), "database");
         if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Cannot create " + dir);
-        File sqliteFile = new File(dir, c.string("database.sqlite-file"));
+        String sqliteName = c.string("database.sqlite-file").trim();
+        File configuredName = new File(sqliteName);
+        if (sqliteName.isEmpty() || configuredName.isAbsolute() || !configuredName.getName().equals(sqliteName)
+                || sqliteName.contains("/") || sqliteName.contains("\\\\")
+                || !sqliteName.toLowerCase(java.util.Locale.ROOT).endsWith(".db")) {
+            throw new IllegalArgumentException("database.sqlite-file must be a simple .db filename inside plugins/SourceWarp/database/");
+        }
+        File sqliteFile = new File(dir, sqliteName);
         Database.Settings settings = new Database.Settings(sqliteFile.getAbsolutePath());
         getLogger().info("Using local SQLite database: " + sqliteFile.getAbsolutePath());
         return new Storage(settings, getLogger());
