@@ -140,7 +140,7 @@ public final class SourceWarpPlugin extends JavaPlugin {
         String sqliteName = c.string("database.sqlite-file").trim();
         File configuredName = new File(sqliteName);
         if (sqliteName.isEmpty() || configuredName.isAbsolute() || !configuredName.getName().equals(sqliteName)
-                || sqliteName.contains("/") || sqliteName.contains("\\\\")
+                || sqliteName.contains("/") || sqliteName.contains("\\")
                 || !sqliteName.toLowerCase(java.util.Locale.ROOT).endsWith(".db")) {
             throw new IllegalArgumentException("database.sqlite-file must be a simple .db filename inside plugins/SourceWarp/database/");
         }
