@@ -11,7 +11,6 @@ loadbefore: [Essentials, CMI]
 libraries:
   - com.zaxxer:HikariCP:7.1.0
   - org.xerial:sqlite-jdbc:3.54.1.0
-  - org.mariadb.jdbc:mariadb-java-client:3.5.11
 
 commands:
   sourcewarp:

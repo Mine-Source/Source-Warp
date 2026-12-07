@@ -73,7 +73,7 @@ public final class MenuVars {
         m.put("stat_portals", String.valueOf(plugin.portals().count()));
         m.put("stat_spawns", String.valueOf(plugin.spawns().all().size()));
         m.put("stat_players_cached", String.valueOf(plugin.players().size()));
-        m.put("stat_db_type", plugin.storage().db.type().name());
+        m.put("stat_db_type", plugin.storage().db.type());
         m.put("stat_schema", String.valueOf(plugin.storage().schemaVersion()));
         m.put("stat_vault", plugin.integrations().vault() ? "yes" : "no");
         m.put("stat_papi", plugin.integrations().placeholderApi() ? "yes" : "no");

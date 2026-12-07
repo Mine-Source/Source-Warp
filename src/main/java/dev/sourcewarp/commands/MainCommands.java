@@ -63,7 +63,7 @@ final class MainCommands extends BaseCommand {
         plugin.messages().send(s, "main.info",
                 "version", plugin.getPluginMeta().getVersion(),
                 "language", plugin.messages().defaultLanguage(),
-                "database", plugin.storage().db.type().name() + " (schema v" + plugin.storage().schemaVersion() + ")",
+                "database", plugin.storage().db.type() + " (schema v" + plugin.storage().schemaVersion() + ")",
                 "integrations", integrationsLine());
     }
 
@@ -134,12 +134,12 @@ final class MainCommands extends BaseCommand {
             long ms = (System.nanoTime() - start) / 1_000_000;
             boolean healthy = ex == null && Boolean.TRUE.equals(ok);
             String size = "-";
-            if (db.isSqlite()) {
+            if ("SQLite".equalsIgnoreCase(db.type())) {
                 File dir = new File(plugin.getDataFolder(), "database");
                 File f = new File(dir, plugin.config().main().string("database.sqlite-file"));
                 if (f.exists()) size = Text.formatNumber(f.length() / 1024.0) + " KiB";
             }
-            plugin.messages().send(s, "admin.db-status", "type", db.type().name(), "schema", String.valueOf(plugin.storage().schemaVersion()),
+            plugin.messages().send(s, "admin.db-status", "type", db.type(), "schema", String.valueOf(plugin.storage().schemaVersion()),
                     "ping", String.valueOf(ms), "size", size, "healthy", String.valueOf(healthy));
         }));
     }

@@ -10,19 +10,10 @@ language: es
 per-player-language: true
 
 # --- Storage ---------------------------------------------------------------
-# sqlite (default, file in plugins/SourceWarp/database/) or mysql (MySQL/MariaDB)
-# Changing the type requires a restart.
+# SQLite is the only supported storage engine. No external database server is required.
+# The file is stored in plugins/SourceWarp/database/.
 database:
-  type: sqlite
   sqlite-file: sourcewarp.db
-  mysql:
-    host: localhost
-    port: 3306
-    database: sourcewarp
-    user: root
-    password: ""
-    pool-size: 6
-    use-ssl: false
 
 # --- Limits (permission based) --------------------------------------------
 # A player gets the HIGHEST value among their permission nodes:
