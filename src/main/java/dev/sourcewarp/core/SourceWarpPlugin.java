@@ -130,15 +130,17 @@ public final class SourceWarpPlugin extends JavaPlugin {
 
     private Storage openStorage() throws Exception {
         var c = config.main();
-        Database.Type type = "mysql".equalsIgnoreCase(c.string("database.type")) || "mariadb".equalsIgnoreCase(c.string("database.type"))
-                ? Database.Type.MYSQL : Database.Type.SQLITE;
+        String legacyType = c.string("database.type");
+        if ("mysql".equalsIgnoreCase(legacyType) || "mariadb".equalsIgnoreCase(legacyType)) {
+            getLogger().warning("MySQL/MariaDB support has been removed. SourceWarp now uses its local SQLite database. "
+                    + "No automatic migration is performed; the external database is left untouched.");
+        }
         File dir = new File(getDataFolder(), "database");
         if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Cannot create " + dir);
-        Database.Settings s = new Database.Settings(type, new File(dir, c.string("database.sqlite-file")).getAbsolutePath(),
-                c.string("database.mysql.host"), c.integer("database.mysql.port", 1, 65535), c.string("database.mysql.database"),
-                c.string("database.mysql.user"), c.string("database.mysql.password"), c.integer("database.mysql.pool-size", 2, 64),
-                c.bool("database.mysql.use-ssl"));
-        return new Storage(s, getLogger());
+        File sqliteFile = new File(dir, c.string("database.sqlite-file"));
+        Database.Settings settings = new Database.Settings(sqliteFile.getAbsolutePath());
+        getLogger().info("Using local SQLite database: " + sqliteFile.getAbsolutePath());
+        return new Storage(settings, getLogger());
     }
 
     private EconomyBackend economyBackend() {
