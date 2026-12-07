@@ -134,9 +134,8 @@ public final class PlayerWarpRepository {
                 ps.setLong(1, id);
                 ps.executeUpdate();
             }
-            String upsert = db.isSqlite()
-                    ? "INSERT INTO sw_visit_daily (warp_id, day, visits) VALUES (?,?,1) ON CONFLICT(warp_id, day) DO UPDATE SET visits = visits + 1"
-                    : "INSERT INTO sw_visit_daily (warp_id, day, visits) VALUES (?,?,1) ON DUPLICATE KEY UPDATE visits = visits + 1";
+            String upsert = "INSERT INTO sw_visit_daily (warp_id, day, visits) VALUES (?,?,1) "
+                    + "ON CONFLICT(warp_id, day) DO UPDATE SET visits = visits + 1";
             try (PreparedStatement ps = tx.prepareStatement(upsert)) {
                 ps.setLong(1, id);
                 ps.setInt(2, day);
