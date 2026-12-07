@@ -14,9 +14,7 @@ class DatabaseTransactionTest {
 
     @Test
     void failedMultiStatementOperationRollsBackCompletely() throws Exception {
-        Database db = new Database(new Database.Settings(Database.Type.SQLITE,
-                tempDir.resolve("transaction-test.db").toString(), "localhost", 3306,
-                "unused", "unused", "", 2, false), Logger.getLogger("SourceWarpTest"));
+        Database db = new Database(new Database.Settings(tempDir.resolve("transaction-test.db").toString()), Logger.getLogger("SourceWarpTest"));
         try {
             db.blocking(c -> {
                 try (var statement = c.createStatement()) {
