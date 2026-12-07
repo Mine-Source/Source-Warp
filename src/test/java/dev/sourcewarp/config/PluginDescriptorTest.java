@@ -34,6 +34,9 @@ class PluginDescriptorTest {
             var libraries = (java.util.List<?>) raw;
             assertTrue(libraries.contains("org.xerial:sqlite-jdbc:3.54.1.0"));
             assertTrue(libraries.contains("com.zaxxer:HikariCP:7.1.0"));
+            assertEquals(2, libraries.size(), "SQLite-only runtime must not download unused database drivers");
+            assertTrue(libraries.stream().noneMatch(value -> value.toString().toLowerCase().contains("mariadb")
+                    || value.toString().toLowerCase().contains("mysql")));
         } catch (Exception e) {
             fail("Could not validate plugin.yml runtime libraries", e);
         }
