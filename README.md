@@ -607,3 +607,8 @@ Bórralo (o cámbiale el nombre) y reinicia: se vuelve a crear.
 ---
 
 *SourceWarp · Licencia incluida en `LICENSE`.*
+
+
+### Convivencia con otros plugins de teletransporte
+
+SourceWarp no depende de EssentialsX, CMI, zEssentials ni SunLight. El modo `integrations.command-conflicts: takeover` (predeterminado) hace que SourceWarp responda a los comandos compartidos después de cargar el servidor; las rutas con namespace del otro plugin se conservan. Al desactivar o descargar SourceWarp, restaura los propietarios de comandos que desplazó. Mantén desactivadas las funciones duplicadas del otro plugin (homes, warps, spawn, back y TPA) para evitar dos sistemas de persistencia o eventos de teletransporte.

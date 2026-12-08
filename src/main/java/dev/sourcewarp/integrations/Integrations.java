@@ -23,6 +23,8 @@ public final class Integrations {
     private final ConfigManager config;
     private boolean vault, papi, multiverse, worldEdit, worldGuardPresent;
     private WorldGuardHook worldGuard;
+    private record CommandOverride(Command previous, Command replacement) { }
+    private final Map<String, CommandOverride> commandOverrides = new LinkedHashMap<>();
 
     public Integrations(JavaPlugin plugin, ConfigManager config) {
         this.plugin = plugin;
@@ -40,8 +42,8 @@ public final class Integrations {
         if (c.bool("integrations.worldguard") && present("WorldGuard")) {
             try {
                 worldGuard = new WorldGuardHook();
-            } catch (LinkageError e) {
-                plugin.getLogger().warning("WorldGuard found but its API could not be used: " + e);
+            } catch (RuntimeException | LinkageError e) {
+                plugin.getLogger().warning("WorldGuard found but its API could not be used; the region hook is disabled: " + e.getClass().getSimpleName());
             }
         }
     }
@@ -139,7 +141,10 @@ public final class Integrations {
      */
     public Map<String, String> resolveCommandConflicts(String mode) {
         Map<String, String> found = new LinkedHashMap<>();
-        if (mode == null || mode.equalsIgnoreCase("off")) return found;
+        if (mode == null || mode.equalsIgnoreCase("off")) {
+            restoreCommandConflicts();
+            return found;
+        }
         boolean takeover = mode.equalsIgnoreCase("takeover");
         var known = Bukkit.getCommandMap().getKnownCommands();
         for (var e : plugin.getDescription().getCommands().entrySet()) {
@@ -156,10 +161,26 @@ public final class Integrations {
                 if (!(cur instanceof PluginCommand pc)) continue; // vanilla / server commands stay
                 if (pc.getPlugin() == plugin) continue;
                 found.put(label, pc.getPlugin().getName());
-                if (takeover) known.put(label.toLowerCase(java.util.Locale.ROOT), mine);
+                if (takeover) {
+                    String key = label.toLowerCase(java.util.Locale.ROOT);
+                    commandOverrides.putIfAbsent(key, new CommandOverride(cur, mine));
+                    known.put(key, mine);
+                }
             }
         }
         return found;
+    }
+
+    /** Restore command owners displaced by takeover, but never overwrite a later third-party change. */
+    public void restoreCommandConflicts() {
+        var known = Bukkit.getCommandMap().getKnownCommands();
+        for (var entry : commandOverrides.entrySet()) {
+            CommandOverride override = entry.getValue();
+            if (known.get(entry.getKey()) == override.replacement()) {
+                known.put(entry.getKey(), override.previous());
+            }
+        }
+        commandOverrides.clear();
     }
 
     /** Installed plugins that have their own portals or selection tools and can overlap with SourceWarp portals. */

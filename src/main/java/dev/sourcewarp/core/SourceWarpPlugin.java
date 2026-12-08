@@ -58,6 +58,7 @@ public final class SourceWarpPlugin extends JavaPlugin {
     private PortalService portals;
     private MenuManager menus;
     private boolean started;
+    private boolean papiRegistered;
 
     @Override
     public void onEnable() {
@@ -104,7 +105,7 @@ public final class SourceWarpPlugin extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(new dev.sourcewarp.portals.PortalListener(this), this);
             Bukkit.getPluginManager().registerEvents(new dev.sourcewarp.integrations.IntegrationListener(this), this);
             new CommandRegistry(this).registerAll();
-            if (integrations.placeholderApi()) PapiHook.register(this);
+            papiRegistered = integrations.placeholderApi() && PapiHook.register(this);
 
             scheduleMaintenance();
             // plugins enabled after us (Essentials...) register their commands later: settle conflicts once the server is up
@@ -119,6 +120,11 @@ public final class SourceWarpPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (integrations != null) integrations.restoreCommandConflicts();
+        if (papiRegistered) {
+            PapiHook.unregister();
+            papiRegistered = false;
+        }
         if (teleport != null) teleport.cancelAll();
         if (menus != null) menus.closeAll();
         if (tpa != null) tpa.clearAll();
@@ -142,7 +148,15 @@ public final class SourceWarpPlugin extends JavaPlugin {
     }
 
     private EconomyBackend economyBackend() {
-        if (config.economy().bool("enabled") && integrations.vault()) return new VaultBackend();
+        if (config.economy().bool("enabled") && integrations.vault()) {
+            try {
+                // The backend resolves the live Vault provider lazily, including providers registered after startup.
+                return new VaultBackend();
+            } catch (RuntimeException | LinkageError ex) {
+                getLogger().warning("Vault economy integration is unavailable; teleport features will run without costs: "
+                        + ex.getClass().getSimpleName());
+            }
+        }
         getLogger().info("Economy features are disabled (Vault not available or disabled in economy.yml).");
         return new NoEconomyBackend();
     }
@@ -156,9 +170,17 @@ public final class SourceWarpPlugin extends JavaPlugin {
     public void reloadAll() {
         config.reload();
         reloadTexts();
+        if (integrations != null) integrations.restoreCommandConflicts();
         integrations.detect();
+        economy = new EconomyService(economyBackend(), getLogger());
+        if (integrations.placeholderApi() && !papiRegistered) papiRegistered = PapiHook.register(this);
+        else if (!integrations.placeholderApi() && papiRegistered) {
+            PapiHook.unregister();
+            papiRegistered = false;
+        }
         if (menus != null) menus.load();
         portals.loadBlocking();
+        resolveConflicts();
         getLogger().info("Configuration reloaded.");
     }
 

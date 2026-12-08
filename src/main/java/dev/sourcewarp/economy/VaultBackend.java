@@ -13,10 +13,14 @@ public final class VaultBackend implements EconomyBackend {
     private Economy economy;
 
     private Economy eco() {
-        if (economy == null) {
-            RegisteredServiceProvider<Economy> rsp = Bukkit.getServicesManager().getRegistration(Economy.class);
-            if (rsp != null) economy = rsp.getProvider();
+        if (!Bukkit.getPluginManager().isPluginEnabled("Vault")) {
+            economy = null;
+            return null;
         }
+        RegisteredServiceProvider<Economy> rsp = Bukkit.getServicesManager().getRegistration(Economy.class);
+        Economy registered = rsp == null ? null : rsp.getProvider();
+        // Do not retain a provider after it is unregistered/replaced (e.g. Source-Economy reload).
+        if (economy != registered) economy = registered;
         return economy;
     }
 
