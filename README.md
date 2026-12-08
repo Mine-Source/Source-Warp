@@ -620,3 +620,6 @@ SourceWarp ejecuta los teletransportes mediante el flujo asíncrono de Paper y r
 
 
 Automated ecosystem-boundary tests verify that SourceWarp has no dependency on another Source plugin and owns the teleport command family.
+
+
+Al restaurar comandos desplazados, SourceWarp solo vuelve a instalar el propietario anterior si el mapa de comandos todavía apunta a su propio comando. Así no pisa una modificación posterior hecha por otro plugin.
