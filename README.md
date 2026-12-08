@@ -617,3 +617,6 @@ SourceWarp no depende de EssentialsX, CMI, zEssentials ni SunLight. El modo `int
 ### Interacción con límites de minijuegos
 
 SourceWarp ejecuta los teletransportes mediante el flujo asíncrono de Paper y revierte el cargo de Vault cuando el teletransporte falla o un listener externo lo cancela. Por ejemplo, si SourceGames impide que un participante salga de su arena, el jugador no pierde dinero por ese intento. SourceWarp no necesita SourceGames para funcionar.
+
+
+Automated ecosystem-boundary tests verify that SourceWarp has no dependency on another Source plugin and owns the teleport command family.
