@@ -612,3 +612,8 @@ Bórralo (o cámbiale el nombre) y reinicia: se vuelve a crear.
 ### Convivencia con otros plugins de teletransporte
 
 SourceWarp no depende de EssentialsX, CMI, zEssentials ni SunLight. El modo `integrations.command-conflicts: takeover` (predeterminado) hace que SourceWarp responda a los comandos compartidos después de cargar el servidor; las rutas con namespace del otro plugin se conservan. Al desactivar o descargar SourceWarp, restaura los propietarios de comandos que desplazó. Mantén desactivadas las funciones duplicadas del otro plugin (homes, warps, spawn, back y TPA) para evitar dos sistemas de persistencia o eventos de teletransporte.
+
+
+### Interacción con límites de minijuegos
+
+SourceWarp ejecuta los teletransportes mediante el flujo asíncrono de Paper y revierte el cargo de Vault cuando el teletransporte falla o un listener externo lo cancela. Por ejemplo, si SourceGames impide que un participante salga de su arena, el jugador no pierde dinero por ese intento. SourceWarp no necesita SourceGames para funcionar.
