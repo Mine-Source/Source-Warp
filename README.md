@@ -77,7 +77,7 @@ Cosas que hace por ti sin que lo pidas:
 
 | Plugin | Qué añade |
 |---|---|
-| **Vault** + un plugin de economía (EssentialsX Economy, etc.) | Costes de teletransporte, precio de warps, tarifa de creación |
+| **Vault** + un proveedor de economía (Source-Economy, EssentialsX Economy, etc.) | Costes de teletransporte, precio de warps, tarifa de creación |
 | **PlaceholderAPI** | Datos de SourceWarp en scoreboards, tab, hologramas (ver [sección 10](#10-compatibilidad-con-otros-plugins)) |
 | **Multiverse-Core** | Carga automática de mundos de destino |
 | **WorldGuard** | Respeta regiones protegidas; importar una región como portal |
