@@ -46,6 +46,15 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Paper API references JetBrains annotations, including ApiStatus.Obsolete.
+             Keep the matching annotation metadata available to javac to avoid class-file warnings. -->
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>26.0.2</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Optional integrations (compile only; detected at runtime) -->
         <dependency>
             <groupId>com.github.MilkBowl</groupId>
