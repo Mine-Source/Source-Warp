@@ -5,10 +5,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -147,14 +151,12 @@ public final class Integrations {
         }
         boolean takeover = mode.equalsIgnoreCase("takeover");
         var known = Bukkit.getCommandMap().getKnownCommands();
-        for (var e : plugin.getDescription().getCommands().entrySet()) {
-            PluginCommand mine = plugin.getCommand(e.getKey());
+        for (String commandName : ownCommandNames()) {
+            PluginCommand mine = plugin.getCommand(commandName);
             if (mine == null) continue;
             List<String> labels = new ArrayList<>();
-            labels.add(e.getKey());
-            Object al = e.getValue().get("aliases");
-            if (al instanceof String s) labels.add(s);
-            else if (al instanceof List<?> l) l.forEach(x -> labels.add(String.valueOf(x)));
+            labels.add(commandName);
+            labels.addAll(mine.getAliases());
             for (String label : labels) {
                 Command cur = known.get(label.toLowerCase(java.util.Locale.ROOT));
                 if (cur == null || cur == mine) continue;
@@ -169,6 +171,22 @@ public final class Integrations {
             }
         }
         return found;
+    }
+
+    /** Reads command labels from the packaged descriptor without using the deprecated PluginDescriptionFile API. */
+    private List<String> ownCommandNames() {
+        try (var resource = plugin.getResource("plugin.yml")) {
+            if (resource == null) {
+                plugin.getLogger().warning("Could not read plugin.yml while resolving command conflicts.");
+                return List.of();
+            }
+            var commands = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(resource, StandardCharsets.UTF_8)).getConfigurationSection("commands");
+            return commands == null ? List.of() : new ArrayList<>(commands.getKeys(false));
+        } catch (IOException e) {
+            plugin.getLogger().warning("Could not read plugin.yml while resolving command conflicts: " + e.getMessage());
+            return List.of();
+        }
     }
 
     /** Restore command owners displaced by takeover, but never overwrite a later third-party change. */
