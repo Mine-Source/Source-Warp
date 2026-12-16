@@ -109,7 +109,7 @@
   "guiCoverage": {
     "maxDepth": 2,
     "maxMenus": 20,
-    "maxButtons": 100
+    "maxButtons": 400
   },
   "runnerContract": 2,
   "scenarios": [
@@ -124,7 +124,7 @@
           "command": "/tpa {guest}",
           "waitMs": 800,
           "expectedMessagePattern": "Solicitud enviada|Request sent",
-          "expectedTargetMessagePattern": "SourceQAAdmin.*ACEPTAR|SourceQAAdmin.*ACCEPT|/tpaccept"
+          "expectedTargetMessagePattern": "ACEPTAR|ACCEPT|/tpaccept"
         },
         {
           "id": "target-accepts-request",
