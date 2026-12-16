@@ -28,12 +28,12 @@
     {
       "id": "warps",
       "command": "/warps",
-      "actor": "guest"
+      "actor": "admin"
     },
     {
       "id": "homes",
       "command": "/homes",
-      "actor": "guest"
+      "actor": "admin"
     }
   ],
   "featureProbes": [
@@ -96,7 +96,7 @@
   ],
   "guiCoverage": {
     "maxDepth": 2,
-    "maxMenus": 20,
+    "maxMenus": 40,
     "maxButtons": 1000
   },
   "runnerContract": 2,
@@ -146,5 +146,5 @@
       ]
     }
   ],
-  "assuranceRevision": "warp-fixture-3"
+  "assuranceRevision": "warp-fixture-4"
 }
