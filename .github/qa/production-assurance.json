@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "pluginName": "SourceWarp",
+  "descriptor": "src/main/resources/plugin.yml",
+  "artifactGlob": "target/SourceWarp-*.jar",
+  "dataDirectory": "SourceWarp",
+  "yamlRoots": [
+    "src/main/resources"
+  ],
+  "commandCoverage": {
+    "enumerateAll": true
+  },
+  "permissionCoverage": {
+    "auditAllDeclared": true,
+    "requireDescriptions": false
+  },
+  "runtime": {
+    "paperVersion": "1.21.11",
+    "bots": 10,
+    "durationSeconds": 60,
+    "maxRssMb": 3072
+  },
+  "guiRoots": [
+    {
+      "id": "warp-main",
+      "command": "/sourcewarp"
+    },
+    {
+      "id": "warps",
+      "command": "/warps",
+      "actor": "guest"
+    },
+    {
+      "id": "homes",
+      "command": "/homes",
+      "actor": "guest"
+    }
+  ],
+  "featureProbes": [
+    {
+      "id": "warp-main",
+      "command": "/sourcewarp",
+      "actor": "admin",
+      "kind": "gui"
+    },
+    {
+      "id": "warps",
+      "command": "/warps",
+      "actor": "admin",
+      "kind": "gui"
+    },
+    {
+      "id": "homes",
+      "command": "/homes",
+      "actor": "admin",
+      "kind": "gui"
+    },
+    {
+      "id": "tpa",
+      "command": "/tpa",
+      "actor": "guest",
+      "kind": "dispatch"
+    }
+  ],
+  "features": [
+    {
+      "id": "server-warps",
+      "probes": [
+        "warps"
+      ]
+    },
+    {
+      "id": "player-warps",
+      "probes": [
+        "warp-main"
+      ]
+    },
+    {
+      "id": "homes",
+      "probes": [
+        "homes"
+      ]
+    },
+    {
+      "id": "tpa-requests",
+      "probes": [
+        "tpa"
+      ]
+    },
+    {
+      "id": "spawn-portals-and-back",
+      "probes": [
+        "warp-main"
+      ]
+    }
+  ],
+  "guiCoverage": {
+    "maxDepth": 2,
+    "maxMenus": 20,
+    "maxButtons": 400
+  },
+  "runnerContract": 2,
+  "scenarios": [
+    {
+      "id": "tpa-send-accept-teleport-once",
+      "stateChanges": true,
+      "steps": [
+        {
+          "id": "request-to-target",
+          "actor": "admin",
+          "target": "guest",
+          "command": "/tpa {guest}",
+          "waitMs": 800,
+          "expectedMessagePattern": "Solicitud enviada|Request sent",
+          "expectedTargetMessagePattern": "ACEPTAR|ACCEPT|/tpaccept"
+        },
+        {
+          "id": "target-accepts-request",
+          "actor": "guest",
+          "target": "admin",
+          "command": "/tpaccept {admin}",
+          "waitMs": 6000,
+          "expectedMessagePattern": "Has aceptado|You accepted",
+          "expectedTargetMessagePattern": "aceptó tu solicitud|accepted your request",
+          "expectedActorDistanceToTargetMax": 6
+        },
+        {
+          "id": "duplicate-accept-is-rejected",
+          "actor": "guest",
+          "command": "/tpaccept {admin}",
+          "waitMs": 500,
+          "expectedMessagePattern": "No tienes solicitudes pendientes|no pending requests"
+        }
+      ],
+      "cleanupSteps": [
+        {
+          "actor": "admin",
+          "command": "/tpacancel",
+          "waitMs": 250
+        },
+        {
+          "actor": "guest",
+          "command": "/tpdeny {admin}",
+          "waitMs": 250
+        }
+      ]
+    }
+  ],
+  "assuranceRevision": "warp-fixture-2"
+}
