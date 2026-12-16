@@ -27,11 +27,13 @@
     },
     {
       "id": "warps",
-      "command": "/warps"
+      "command": "/warps",
+      "actor": "guest"
     },
     {
       "id": "homes",
-      "command": "/homes"
+      "command": "/homes",
+      "actor": "guest"
     }
   ],
   "featureProbes": [
@@ -103,5 +105,10 @@
         "warp-main"
       ]
     }
-  ]
+  ],
+  "guiCoverage": {
+    "maxDepth": 2,
+    "maxMenus": 20,
+    "maxButtons": 100
+  }
 }
