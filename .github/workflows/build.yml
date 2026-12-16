@@ -7,11 +7,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -36,26 +40,38 @@ jobs:
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v6
         with:
-          name: SourceWarp
+          name: sourcewarp-release-jar
           path: target/SourceWarp-*.jar
           if-no-files-found: error
 
+  release:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified JAR
+        uses: actions/download-artifact@v6
+        with:
+          name: sourcewarp-release-jar
+          path: dist
+
       - name: Publish or update GitHub Release
-        if: github.event_name != 'pull_request'
         uses: actions/github-script@v8
         env:
-          RELEASE_TAG: v${{ steps.ver.outputs.version }}
-          RELEASE_NAME: SourceWarp ${{ steps.ver.outputs.version }}
+          RELEASE_TAG: v${{ needs.build.outputs.version }}
+          RELEASE_NAME: SourceWarp ${{ needs.build.outputs.version }}
         with:
           script: |
             const fs = require('node:fs');
             const path = require('node:path');
-            const tag = process.env.RELEASE_TAG;
-            const jars = fs.readdirSync('target')
+            const jars = fs.readdirSync('dist')
               .filter(name => /^SourceWarp-.*\\.jar$/.test(name) && !name.endsWith('-sources.jar') && !name.endsWith('-javadoc.jar'));
             if (jars.length !== 1) {
               throw new Error(`Expected exactly one SourceWarp JAR, found ${jars.length}: ${jars.join(', ')}`);
             }
+            const tag = process.env.RELEASE_TAG;
             let release;
             try {
               release = (await github.rest.repos.getReleaseByTag({
@@ -79,6 +95,6 @@ jobs:
             await github.rest.repos.uploadReleaseAsset({
               owner: context.repo.owner, repo: context.repo.repo,
               release_id: release.id, name: assetName,
-              data: fs.readFileSync(path.join('target', jars[0])),
+              data: fs.readFileSync(path.join('dist', jars[0])),
               headers: { 'content-type': 'application/java-archive' }
             });
