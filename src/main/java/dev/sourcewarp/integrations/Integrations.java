@@ -5,10 +5,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,6 +27,8 @@ public final class Integrations {
     private final ConfigManager config;
     private boolean vault, papi, multiverse, worldEdit, worldGuardPresent;
     private WorldGuardHook worldGuard;
+    private record CommandOverride(Command previous, Command replacement) { }
+    private final Map<String, CommandOverride> commandOverrides = new LinkedHashMap<>();
 
     public Integrations(JavaPlugin plugin, ConfigManager config) {
         this.plugin = plugin;
@@ -40,8 +46,8 @@ public final class Integrations {
         if (c.bool("integrations.worldguard") && present("WorldGuard")) {
             try {
                 worldGuard = new WorldGuardHook();
-            } catch (LinkageError e) {
-                plugin.getLogger().warning("WorldGuard found but its API could not be used: " + e);
+            } catch (RuntimeException | LinkageError e) {
+                plugin.getLogger().warning("WorldGuard found but its API could not be used; the region hook is disabled: " + e.getClass().getSimpleName());
             }
         }
     }
@@ -139,27 +145,60 @@ public final class Integrations {
      */
     public Map<String, String> resolveCommandConflicts(String mode) {
         Map<String, String> found = new LinkedHashMap<>();
-        if (mode == null || mode.equalsIgnoreCase("off")) return found;
+        if (mode == null || mode.equalsIgnoreCase("off")) {
+            restoreCommandConflicts();
+            return found;
+        }
         boolean takeover = mode.equalsIgnoreCase("takeover");
         var known = Bukkit.getCommandMap().getKnownCommands();
-        for (var e : ((org.bukkit.plugin.PluginDescriptionFile) plugin.getPluginMeta()).getCommands().entrySet()) {
-            PluginCommand mine = plugin.getCommand(e.getKey());
+        for (String commandName : ownCommandNames()) {
+            PluginCommand mine = plugin.getCommand(commandName);
             if (mine == null) continue;
             List<String> labels = new ArrayList<>();
-            labels.add(e.getKey());
-            Object al = e.getValue().get("aliases");
-            if (al instanceof String s) labels.add(s);
-            else if (al instanceof List<?> l) l.forEach(x -> labels.add(String.valueOf(x)));
+            labels.add(commandName);
+            labels.addAll(mine.getAliases());
             for (String label : labels) {
                 Command cur = known.get(label.toLowerCase(java.util.Locale.ROOT));
                 if (cur == null || cur == mine) continue;
                 if (!(cur instanceof PluginCommand pc)) continue; // vanilla / server commands stay
                 if (pc.getPlugin() == plugin) continue;
                 found.put(label, pc.getPlugin().getName());
-                if (takeover) known.put(label.toLowerCase(java.util.Locale.ROOT), mine);
+                if (takeover) {
+                    String key = label.toLowerCase(java.util.Locale.ROOT);
+                    commandOverrides.putIfAbsent(key, new CommandOverride(cur, mine));
+                    known.put(key, mine);
+                }
             }
         }
         return found;
+    }
+
+    /** Reads command labels from the packaged descriptor without using the deprecated PluginDescriptionFile API. */
+    private List<String> ownCommandNames() {
+        try (var resource = plugin.getResource("plugin.yml")) {
+            if (resource == null) {
+                plugin.getLogger().warning("Could not read plugin.yml while resolving command conflicts.");
+                return List.of();
+            }
+            var commands = YamlConfiguration.loadConfiguration(
+                    new InputStreamReader(resource, StandardCharsets.UTF_8)).getConfigurationSection("commands");
+            return commands == null ? List.of() : new ArrayList<>(commands.getKeys(false));
+        } catch (IOException e) {
+            plugin.getLogger().warning("Could not read plugin.yml while resolving command conflicts: " + e.getMessage());
+            return List.of();
+        }
+    }
+
+    /** Restore command owners displaced by takeover, but never overwrite a later third-party change. */
+    public void restoreCommandConflicts() {
+        var known = Bukkit.getCommandMap().getKnownCommands();
+        for (var entry : commandOverrides.entrySet()) {
+            CommandOverride override = entry.getValue();
+            if (known.get(entry.getKey()) == override.replacement()) {
+                known.put(entry.getKey(), override.previous());
+            }
+        }
+        commandOverrides.clear();
     }
 
     /** Installed plugins that have their own portals or selection tools and can overlap with SourceWarp portals. */
