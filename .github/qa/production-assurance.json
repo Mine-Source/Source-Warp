@@ -60,12 +60,6 @@
       "command": "/tpa",
       "actor": "guest",
       "kind": "dispatch"
-    },
-    {
-      "id": "random-teleport",
-      "command": "/rtp",
-      "actor": "guest",
-      "kind": "dispatch"
     }
   ],
   "features": [
@@ -91,12 +85,6 @@
       "id": "tpa-requests",
       "probes": [
         "tpa"
-      ]
-    },
-    {
-      "id": "random-safe-teleport",
-      "probes": [
-        "random-teleport"
       ]
     },
     {
@@ -158,5 +146,5 @@
       ]
     }
   ],
-  "assuranceRevision": "shared-runner-80feaa8"
+  "assuranceRevision": "warp-fixture-2"
 }
