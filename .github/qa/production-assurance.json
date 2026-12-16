@@ -97,7 +97,7 @@
   "guiCoverage": {
     "maxDepth": 2,
     "maxMenus": 20,
-    "maxButtons": 400
+    "maxButtons": 1000
   },
   "runnerContract": 2,
   "scenarios": [
@@ -146,5 +146,5 @@
       ]
     }
   ],
-  "assuranceRevision": "warp-fixture-2"
+  "assuranceRevision": "warp-fixture-3"
 }
