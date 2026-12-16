@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Verify and build plugin
+        run: mvn -B -ntp clean verify
+
+      - name: Publish or update GitHub Release
+        uses: actions/github-script@v8
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_NAME: SourceWarp ${{ github.ref_name }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const tag = process.env.RELEASE_TAG;
+            const jars = fs.readdirSync('target')
+              .filter(name => /^SourceWarp-.*\\.jar$/.test(name) && !name.endsWith('-sources.jar') && !name.endsWith('-javadoc.jar'));
+            if (jars.length !== 1) {
+              throw new Error(`Expected exactly one SourceWarp release JAR, found ${jars.length}: ${jars.join(', ')}`);
+            }
+            let release;
+            try {
+              release = (await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner, repo: context.repo.repo, tag
+              })).data;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              release = (await github.rest.repos.createRelease({
+                owner: context.repo.owner, repo: context.repo.repo,
+                tag_name: tag, target_commitish: context.sha,
+                name: process.env.RELEASE_NAME, generate_release_notes: true
+              })).data;
+            }
+            const assetName = path.basename(jars[0]);
+            const existing = release.assets.find(asset => asset.name === assetName);
+            if (existing) {
+              await github.rest.repos.deleteReleaseAsset({
+                owner: context.repo.owner, repo: context.repo.repo, asset_id: existing.id
+              });
+            }
+            await github.rest.repos.uploadReleaseAsset({
+              owner: context.repo.owner, repo: context.repo.repo,
+              release_id: release.id, name: assetName,
+              data: fs.readFileSync(path.join('target', jars[0])),
+              headers: { 'content-type': 'application/java-archive' }
+            });
