@@ -36,7 +36,7 @@ jobs:
         run: mvn -B -ntp verify
 
       - name: Shared synthetic-player production assurance
-        uses: Mine-Source/Source-Core/.github/actions/production-assurance@qa/universal-production-assurance
+        uses: Mine-Source/Source-Core/.github/actions/production-assurance@3886240db27489ec0fce3f792d5bcad88d7ddbbb
         with:
           manifest: .github/qa/production-assurance.json
 
