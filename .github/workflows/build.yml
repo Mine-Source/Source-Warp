@@ -35,6 +35,11 @@ jobs:
       - name: Build and test
         run: mvn -B -ntp verify
 
+      - name: Shared synthetic-player production assurance
+        uses: Mine-Source/Source-Core/.github/actions/production-assurance@qa/universal-production-assurance
+        with:
+          manifest: .github/qa/production-assurance.json
+
       - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
