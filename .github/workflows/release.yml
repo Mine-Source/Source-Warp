@@ -27,6 +27,16 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Set version from release tag
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Expected a semantic version tag like v1.2.3; got $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          mvn -B -ntp versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+
       - name: Verify and build plugin
         run: mvn -B -ntp clean verify
 
