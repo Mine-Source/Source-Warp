@@ -111,5 +111,51 @@
     "maxMenus": 20,
     "maxButtons": 100
   },
-  "runnerContract": 2
+  "runnerContract": 2,
+  "scenarios": [
+    {
+      "id": "tpa-send-accept-teleport-once",
+      "stateChanges": true,
+      "steps": [
+        {
+          "id": "request-to-target",
+          "actor": "admin",
+          "target": "guest",
+          "command": "/tpa {guest}",
+          "waitMs": 800,
+          "expectedMessagePattern": "Solicitud enviada|Request sent",
+          "expectedTargetMessagePattern": "SourceQAAdmin.*ACEPTAR|SourceQAAdmin.*ACCEPT|/tpaccept"
+        },
+        {
+          "id": "target-accepts-request",
+          "actor": "guest",
+          "target": "admin",
+          "command": "/tpaccept {admin}",
+          "waitMs": 6000,
+          "expectedMessagePattern": "Has aceptado|You accepted",
+          "expectedTargetMessagePattern": "aceptó tu solicitud|accepted your request",
+          "expectedActorDistanceToTargetMax": 6
+        },
+        {
+          "id": "duplicate-accept-is-rejected",
+          "actor": "guest",
+          "command": "/tpaccept {admin}",
+          "waitMs": 500,
+          "expectedMessagePattern": "No tienes solicitudes pendientes|no pending requests"
+        }
+      ],
+      "cleanupSteps": [
+        {
+          "actor": "admin",
+          "command": "/tpacancel",
+          "waitMs": 250
+        },
+        {
+          "actor": "guest",
+          "command": "/tpdeny {admin}",
+          "waitMs": 250
+        }
+      ]
+    }
+  ]
 }
