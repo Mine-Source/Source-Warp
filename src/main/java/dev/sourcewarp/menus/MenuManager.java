@@ -10,10 +10,9 @@ import dev.sourcewarp.playerwarps.PlayerWarpService;
 import dev.sourcewarp.playerwarps.WarpQuery;
 import dev.sourcewarp.util.Conditions;
 import dev.sourcewarp.util.Text;
-import io.papermc.paper.event.player.AsyncChatEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -733,11 +732,11 @@ public final class MenuManager implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onChat(AsyncChatEvent e) {
+    public void onChat(AsyncPlayerChatEvent e) {
         Player p = e.getPlayer();
         if (!actions.hasPrompt(p.getUniqueId())) return;
         e.setCancelled(true);
-        String text = PlainTextComponentSerializer.plainText().serialize(e.message());
+        String text = e.getMessage();
         Bukkit.getScheduler().runTask(plugin, () -> actions.completePrompt(p, text));
     }
 }
