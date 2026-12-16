@@ -1,8 +1,6 @@
 name: Build and Release
 
 on:
-  # Releases are created from branch pushes. Do not also trigger on the tag
-  # created by softprops/action-gh-release, otherwise two runs race to publish it.
   push:
     branches: [ main, master ]
   pull_request:
@@ -16,10 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -33,21 +31,54 @@ jobs:
         run: mvn -B -ntp versions:set -DnewVersion="${{ steps.ver.outputs.version }}" -DgenerateBackupPoms=false
 
       - name: Build and test
-        run: mvn -B -ntp verify
+        run: mvn -B -ntp clean verify
 
       - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: SourceWarp
           path: target/SourceWarp-*.jar
           if-no-files-found: error
 
-      - name: Publish Release
+      - name: Publish or update GitHub Release
         if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
+        uses: actions/github-script@v8
+        env:
+          RELEASE_TAG: v${{ steps.ver.outputs.version }}
+          RELEASE_NAME: SourceWarp ${{ steps.ver.outputs.version }}
         with:
-          tag_name: v${{ steps.ver.outputs.version }}
-          target_commitish: ${{ github.sha }}
-          name: SourceWarp ${{ steps.ver.outputs.version }}
-          files: target/SourceWarp-*.jar
-          generate_release_notes: true
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const tag = process.env.RELEASE_TAG;
+            const jars = fs.readdirSync('target')
+              .filter(name => /^SourceWarp-.*\\.jar$/.test(name) && !name.endsWith('-sources.jar') && !name.endsWith('-javadoc.jar'));
+            if (jars.length !== 1) {
+              throw new Error(`Expected exactly one SourceWarp JAR, found ${jars.length}: ${jars.join(', ')}`);
+            }
+            let release;
+            try {
+              release = (await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner, repo: context.repo.repo, tag
+              })).data;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              release = (await github.rest.repos.createRelease({
+                owner: context.repo.owner, repo: context.repo.repo,
+                tag_name: tag, target_commitish: context.sha,
+                name: process.env.RELEASE_NAME, generate_release_notes: true
+              })).data;
+            }
+            const assetName = path.basename(jars[0]);
+            const existing = release.assets.find(asset => asset.name === assetName);
+            if (existing) {
+              await github.rest.repos.deleteReleaseAsset({
+                owner: context.repo.owner, repo: context.repo.repo, asset_id: existing.id
+              });
+            }
+            await github.rest.repos.uploadReleaseAsset({
+              owner: context.repo.owner, repo: context.repo.repo,
+              release_id: release.id, name: assetName,
+              data: fs.readFileSync(path.join('target', jars[0])),
+              headers: { 'content-type': 'application/java-archive' }
+            });
