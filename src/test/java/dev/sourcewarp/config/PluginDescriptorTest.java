@@ -11,13 +11,18 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PluginDescriptorTest {
+    private static Map<?, ?> asMap(Object value) {
+        assertInstanceOf(Map.class, value);
+        return (Map<?, ?>) value;
+    }
+
     @Test void administratorPermissionIncludesPortalAdministration() {
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("plugin.yml")) {
             assertNotNull(in, "plugin.yml must be packaged");
-            Map<String, Object> root = new Yaml(new SafeConstructor(new LoaderOptions())).load(in);
-            Map<String, Object> permissions = (Map<String, Object>) root.get("permissions");
-            Map<String, Object> admin = (Map<String, Object>) permissions.get("sourcewarp.admin");
-            Map<String, Object> children = (Map<String, Object>) admin.get("children");
+            Map<?, ?> root = asMap(new Yaml(new SafeConstructor(new LoaderOptions())).load(in));
+            Map<?, ?> permissions = asMap(root.get("permissions"));
+            Map<?, ?> admin = asMap(permissions.get("sourcewarp.admin"));
+            Map<?, ?> children = asMap(admin.get("children"));
             assertEquals(Boolean.TRUE, children.get("sourcewarp.portal.admin"),
                     "Operators with sourcewarp.admin must be able to administer portals");
         } catch (Exception e) {
@@ -28,8 +33,8 @@ class PluginDescriptorTest {
     @Test void bundledConfigExposesOnlySQLiteStorage() {
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("config.yml")) {
             assertNotNull(in, "config.yml must be packaged");
-            Map<String, Object> root = new Yaml(new SafeConstructor(new LoaderOptions())).load(in);
-            Map<String, Object> database = (Map<String, Object>) root.get("database");
+            Map<?, ?> root = asMap(new Yaml(new SafeConstructor(new LoaderOptions())).load(in));
+            Map<?, ?> database = asMap(root.get("database"));
             assertNotNull(database);
             assertEquals("sourcewarp.db", database.get("sqlite-file"));
             assertFalse(database.containsKey("mysql"), "MySQL settings must not be exposed");
@@ -42,7 +47,7 @@ class PluginDescriptorTest {
     @Test void pluginDescriptorDeclaresPaperRuntimeDatabaseLibraries() {
         try (InputStream in = getClass().getClassLoader().getResourceAsStream("plugin.yml")) {
             assertNotNull(in, "plugin.yml must be packaged");
-            Map<String, Object> root = new Yaml(new SafeConstructor(new LoaderOptions())).load(in);
+            Map<?, ?> root = asMap(new Yaml(new SafeConstructor(new LoaderOptions())).load(in));
             Object raw = root.get("libraries");
             assertInstanceOf(java.util.List.class, raw);
             var libraries = (java.util.List<?>) raw;
