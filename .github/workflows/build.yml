@@ -67,7 +67,7 @@ jobs:
             const fs = require('node:fs');
             const path = require('node:path');
             const jars = fs.readdirSync('dist')
-              .filter(name => /^SourceWarp-.*\\.jar$/.test(name) && !name.endsWith('-sources.jar') && !name.endsWith('-javadoc.jar'));
+              .filter(name => /^SourceWarp-.*\.jar$/.test(name) && !name.endsWith('-sources.jar') && !name.endsWith('-javadoc.jar'));
             if (jars.length !== 1) {
               throw new Error(`Expected exactly one SourceWarp JAR, found ${jars.length}: ${jars.join(', ')}`);
             }
