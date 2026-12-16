@@ -129,7 +129,6 @@ permissions:
       sourcewarp.bypass.spam: true
       sourcewarp.bypass.world: true
       sourcewarp.admin.limits: true
-      sourcewarp.portal.admin: true
       sourcewarp.tpa.bypass: true
       sourcewarp.back.death: true
   sourcewarp.use:
